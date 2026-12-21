@@ -18,4 +18,6 @@ export interface IDemoSeed {
   run(): Promise<void>;
   /** Throws unless the visitor can read and cannot write, and anonymous access is closed. */
   checkReadOnly(): Promise<void>;
+  /** Throws unless every reading's photo loads for the visitor, as the card asks for it. */
+  checkPhotos(): Promise<void>;
 }
