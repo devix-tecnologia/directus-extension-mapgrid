@@ -21,6 +21,11 @@ describe('FieldPath — reading', () => {
     expect(path.valueAt({ plate: 'X' }, 'smartphone.icon')).toBeUndefined();
     expect(path.valueAt(null, 'plate')).toBeUndefined();
   });
+
+  it('reads only what the record itself holds, never what objects inherit', () => {
+    expect(path.valueAt({ plate: 'X' }, 'constructor')).toBeUndefined();
+    expect(path.valueAt({ smartphone: {} }, 'smartphone.toString')).toBeUndefined();
+  });
 });
 
 describe('FieldPath — through a list of records', () => {
