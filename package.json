@@ -1,6 +1,6 @@
 {
   "name": "@devix-tecnologia/directus-extension-mapgrid",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Map and table side by side for any collection with coordinates: record playback, trail, timeline, capture card and distance measuring",
   "icon": "map",
   "keywords": [
