@@ -57,8 +57,10 @@
   "exports": {
     "./contract": {
       "types": "./src/contract/index.ts",
-      "import": "./src/contract/index.ts"
-    }
+      "import": "./src/contract/index.ts",
+      "default": "./src/contract/index.ts"
+    },
+    "./package.json": "./package.json"
   },
   "directus:extension": {
     "type": "layout",
