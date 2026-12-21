@@ -762,7 +762,7 @@ const cardLineOptions = computed(() => {
     })
     .filter((option) => {
       const single = SINGLE_FIELD.exec(option.template)?.[1];
-      return single !== props.cardImageField && single !== geometry;
+      return !single || (single !== props.cardImageField && single !== geometry);
     });
 });
 
