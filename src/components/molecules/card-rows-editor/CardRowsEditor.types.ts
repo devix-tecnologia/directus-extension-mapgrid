@@ -1,5 +1,8 @@
 import type { CardRowOption } from '../../../services/card-rows/index';
 
+/** The rest after the last key before the lines are written to the preset. */
+export const DEFAULT_WRITE_DELAY_MS = 400;
+
 export interface CardRowsEditorType {
   models: CardRowsEditorModels;
   props: CardRowsEditorProps;
@@ -18,6 +21,8 @@ export interface CardRowsEditorProps {
   modelValue: CardRowOption[];
   /** The label a line gets when none is written: its first field's name. */
   labelFor?: (template: string) => string;
+  /** How long typing rests before the lines are written, in milliseconds; 400 by default. */
+  writeDelayMs?: number;
 }
 
 export interface CardRowsEditorEmits {

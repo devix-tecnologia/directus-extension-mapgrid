@@ -1,8 +1,8 @@
 <template>
   <div class="card-rows-editor">
-    <ol v-if="props.modelValue.length" class="card-rows-editor__rows">
+    <ol v-if="rows.length" class="card-rows-editor__rows">
       <li
-        v-for="(row, index) in props.modelValue"
+        v-for="(row, index) in rows"
         :key="index"
         class="card-rows-editor__row"
         data-card-row
@@ -12,14 +12,14 @@
             :model-value="row.label ?? ''"
             :placeholder="props.labelFor?.(row.template) || t('cardRowLabel')"
             data-card-row-label
-            @update:model-value="update(index, { label: String($event ?? '') || undefined })"
+            @update:model-value="type(index, { label: String($event ?? '') || undefined })"
           />
           <v-collection-field-template
             :collection="props.collection"
             :model-value="row.template"
             :placeholder="t('cardRowTemplate')"
             data-card-row-template
-            @update:model-value="update(index, { template: String($event ?? '') })"
+            @update:model-value="type(index, { template: String($event ?? '') })"
           />
         </div>
         <div class="card-rows-editor__actions">
@@ -35,7 +35,7 @@
           <button
             type="button"
             data-card-row-down
-            :disabled="index === props.modelValue.length - 1"
+            :disabled="index === rows.length - 1"
             :aria-label="t('cardRowDown')"
             @click="move(index, 1)"
           >
@@ -60,32 +60,55 @@
 </template>
 
 <script setup lang="ts">
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { CardRowOption } from '../../../services/card-rows/index';
 import { MESSAGES } from '../../../shared/messages';
-import type { CardRowsEditorEmits, CardRowsEditorProps } from './CardRowsEditor.types';
+import {
+  type CardRowsEditorEmits,
+  type CardRowsEditorProps,
+  DEFAULT_WRITE_DELAY_MS,
+} from './CardRowsEditor.types';
 
 const props = defineProps<CardRowsEditorProps>();
 const emit = defineEmits<CardRowsEditorEmits>();
 const { t } = useI18n({ useScope: 'local', messages: MESSAGES });
 
-const write = (rows: CardRowOption[]): void => emit('update:modelValue', rows);
+/** What is being typed, shown at once and written when the typing rests. */
+const draft = ref<CardRowOption[] | null>(null);
+const rows = computed(() => draft.value ?? props.modelValue);
+let resting: ReturnType<typeof setTimeout> | undefined;
 
-const update = (index: number, change: Partial<CardRowOption>): void =>
-  write(props.modelValue.map((row, at) => (at === index ? { ...row, ...change } : row)));
-
-const remove = (index: number): void => write(props.modelValue.filter((_, at) => at !== index));
-
-const move = (index: number, step: -1 | 1): void => {
-  const rows = [...props.modelValue];
-  const target = index + step;
-  const [row] = rows.splice(index, 1);
-  if (!row || target < 0 || target > rows.length) return;
-  rows.splice(target, 0, row);
-  write(rows);
+const write = (next: CardRowOption[]): void => {
+  clearTimeout(resting);
+  draft.value = null;
+  emit('update:modelValue', next);
 };
 
-const add = (): void => write([...props.modelValue, { template: '' }]);
+const type = (index: number, change: Partial<CardRowOption>): void => {
+  draft.value = rows.value.map((row, at) => (at === index ? { ...row, ...change } : row));
+  clearTimeout(resting);
+  resting = setTimeout(() => {
+    if (draft.value) write(draft.value);
+  }, props.writeDelayMs ?? DEFAULT_WRITE_DELAY_MS);
+};
+
+const remove = (index: number): void => write(rows.value.filter((_, at) => at !== index));
+
+const move = (index: number, step: -1 | 1): void => {
+  const moved = [...rows.value];
+  const target = index + step;
+  const [row] = moved.splice(index, 1);
+  if (!row || target < 0 || target > moved.length) return;
+  moved.splice(target, 0, row);
+  write(moved);
+};
+
+const add = (): void => write([...rows.value, { template: '' }]);
+
+onBeforeUnmount(() => {
+  if (draft.value) write(draft.value);
+});
 </script>
 
 <style scoped>
