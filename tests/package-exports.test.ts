@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const ROOT = join(import.meta.dirname, '..');
+/** `npm pack` takes a second on an idle machine and many on a busy one. */
+const PACK_TIMEOUT_MS = 60_000;
 const NAME = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).name as string;
 
 /**
@@ -34,7 +36,7 @@ describe('the packed package, installed as a dependency', () => {
       installed,
     ]);
     fromProject = createRequire(join(project, 'package.json'));
-  });
+  }, PACK_TIMEOUT_MS);
 
   afterAll(() => {
     rmSync(project, { recursive: true, force: true });
