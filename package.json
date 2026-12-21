@@ -57,8 +57,10 @@
   "exports": {
     "./contract": {
       "types": "./src/contract/index.ts",
-      "import": "./src/contract/index.ts"
-    }
+      "import": "./src/contract/index.ts",
+      "default": "./src/contract/index.ts"
+    },
+    "./package.json": "./package.json"
   },
   "directus:extension": {
     "type": "layout",
@@ -105,6 +107,8 @@
     "demo": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/demo.ts",
     "demo:seed-bundle": "esbuild scripts/demo/seed-entry.ts --bundle --platform=node --format=esm --target=node22 --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --outfile=docker/demo/build/mapgrid-demo-seed.mjs",
     "demo:bake": "sh docker/demo/bake.sh",
+    "demo:check": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/demo-check.ts",
+    "demo:image": "sh docker/demo/build-images.sh",
     "test:all": "pnpm test && pnpm test:integration && pnpm test:e2e",
     "sandcastle": "node --disable-warning=ExperimentalWarning --experimental-strip-types .sandcastle/main.ts",
     "sandcastle:round": "node --disable-warning=ExperimentalWarning --experimental-strip-types .sandcastle/round.ts",

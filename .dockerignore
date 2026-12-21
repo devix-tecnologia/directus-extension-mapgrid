@@ -5,3 +5,4 @@
 !docker/demo/build/mapgrid-demo-seed.mjs
 !docker/demo/build/uploads
 !docker/demo/build/pgdata
+!docker/demo/build/photos.manifest

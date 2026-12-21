@@ -18,4 +18,7 @@ const seed = new DemoSeed({
 
 await seed.run();
 await seed.checkReadOnly();
-console.log('[mapgrid] demo seeded: read-only for the visitor, closed to anonymous access.');
+await seed.checkPhotos();
+console.log(
+  '[mapgrid] demo seeded: read-only for the visitor, closed to anonymous access, every photo loading.'
+);
