@@ -27,7 +27,7 @@ services:
       retries: 30
 
   directus:
-    image: directus/directus:${DIRECTUS_VERSION:-10.13.1}
+    image: directus/directus:${DIRECTUS_VERSION:-11.17.4}
     restart: unless-stopped
     ports:
       - '${DEMO_PORT:-8070}:8055'
