@@ -94,4 +94,30 @@ export class DemoSeed implements IDemoSeed {
       throw new Error(`Anonymous visitors read the readings (HTTP ${anonymous.status}).`);
     }
   }
+
+  async checkPhotos(): Promise<void> {
+    const { email, password } = this.options.visitor;
+    const headers = { Authorization: `Bearer ${await signIn(email, password)}` };
+    const read = await axios.get(`${DIRECTUS_URL}/items/${LPR_COLLECTION}?limit=-1&fields=photo`, {
+      headers,
+    });
+    const photos = (read.data.data as { photo: string | null }[])
+      .map((reading) => reading.photo)
+      .filter((photo): photo is string => typeof photo === 'string');
+    if (photos.length === 0) throw new Error('No reading has a photo.');
+
+    const broken: string[] = [];
+    for (const photo of photos) {
+      const asset = await axios.get(`${DIRECTUS_URL}/assets/${photo}`, {
+        headers,
+        validateStatus: () => true,
+      });
+      if (asset.status !== 200) broken.push(photo);
+    }
+    if (broken.length > 0) {
+      throw new Error(
+        `${broken.length} of ${photos.length} photos do not load: the database and the uploads are not from the same bake.`
+      );
+    }
+  }
 }
