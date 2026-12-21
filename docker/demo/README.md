@@ -39,12 +39,28 @@ grants those to every app user, and no permission takes them away.
 ## Build
 
 ```bash
-pnpm demo:bake    # seeds a throwaway stack; keeps its database and uploads in docker/demo/build/
-docker buildx build --platform linux/amd64,linux/arm64 -f docker/demo/Dockerfile --target directus \
-  --build-arg MAPGRID_VERSION=2.0.0 -t <namespace>/directus-mapgrid:2.0.0 --push .
-docker buildx build --platform linux/amd64 -f docker/demo/Dockerfile --target database \
-  -t <namespace>/directus-mapgrid-db:2.0.0 --push .
+pnpm demo:bake                          # seeds a throwaway stack; keeps its database and uploads in docker/demo/build/
+pnpm demo:image <namespace> 2.1.0       # builds both images for this machine, to try
+pnpm demo:image <namespace> 2.1.0 --push
 ```
 
-The extension comes from npm at the version given in `MAPGRID_VERSION`. Bake
-again whenever the seed changes. The passwords used in baking are thrown away.
+The extension comes from npm at the version given. Bake again whenever the
+seed changes. The passwords used in baking are thrown away.
+
+The two images are always built together, from the same bake: the files'
+records are in the database image and their bytes in the Directus one, and a
+database beside the uploads of another bake shows every photo broken. Three
+checks keep them together:
+
+- `pnpm demo:check` compares the uploads with the files the baked database
+  points to; the bake and `pnpm demo:image` run it and stop when they differ.
+- The Directus image's build fails when a file of the database is not among
+  its uploads.
+- On every start the seed asks for each reading's photo as the visitor, and
+  logs a failed seed when one does not load.
+
+Both images carry the bake's id in the `br.com.devix.mapgrid.bake` label:
+
+```bash
+docker image inspect --format '{{ index .Config.Labels "br.com.devix.mapgrid.bake" }}' <namespace>/directus-mapgrid:2.1.0
+```
