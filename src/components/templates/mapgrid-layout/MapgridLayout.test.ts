@@ -1265,6 +1265,20 @@ describe('MapgridLayout — the capture card', () => {
     expect(walk.wrapper.get('[data-capture-photo] img').attributes('src')).toBe('/assets/file-1');
   });
 
+  it('keeps a composed line when no image field is chosen', async () => {
+    const { walk } = cardWalk({
+      cardImageField: undefined,
+      cardRows: [{ template: '{{plate}}' }, { label: 'Vehicle', template: '{{brand}} {{model}}' }],
+    });
+    await walk.ready();
+
+    await walk.press('next');
+    await flush();
+
+    const labels = walk.wrapper.findAll('.capture-card__fields dt').map((label) => label.text());
+    expect(labels).toContain('Vehicle');
+  });
+
   it('stays collapsed on the records that follow, playback included', async () => {
     const { walk, fetchItems } = cardWalk();
     await walk.ready();

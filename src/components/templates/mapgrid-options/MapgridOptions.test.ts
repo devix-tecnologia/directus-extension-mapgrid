@@ -2,6 +2,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { directusComponentStubs } from '../../../mocks/directus-mocks';
+import { FieldPathSelect } from '../../molecules/field-path-select/index';
 import type { MapgridOptionsProps } from './MapgridOptions.types';
 import MapgridOptions from './MapgridOptions.vue';
 
@@ -19,10 +20,15 @@ const panel = (props: Partial<MapgridOptionsProps> = {}) =>
     global: { components: directusComponentStubs },
   });
 
-const optionsOf = (wrapper: ReturnType<typeof panel>, selector: string): string[] =>
-  Array.from(wrapper.get(selector).element.querySelectorAll('option'))
-    .map((option) => option.getAttribute('value') ?? '')
-    .filter((value) => value !== '');
+/** The fields a picker's tree offers at the top, from the tree it is given. */
+const optionsOf = (wrapper: ReturnType<typeof panel>, selector: string): string[] => {
+  const picker = wrapper
+    .findAllComponents(FieldPathSelect)
+    .find((candidate) => candidate.classes().includes(selector.replace(/^\./, '')));
+  if (!picker) throw new Error(`no picker ${selector}`);
+  const nodesOf = picker.props('nodesOf') as (collection: string) => { path: string }[];
+  return nodesOf('lpr').map((node) => node.path);
+};
 
 describe('MapgridOptions — the direction', () => {
   it('asks for a course field only when the arrow reads one, offering numbers only', () => {

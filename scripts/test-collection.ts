@@ -25,7 +25,7 @@ import { statSync } from 'node:fs';
 
 import { credentialsLine } from '../tests/test-env.ts';
 
-const DIRECTUS_VERSION = process.env.DIRECTUS_VERSION ?? '10.13.1';
+const DIRECTUS_VERSION = process.env.DIRECTUS_VERSION ?? '11.17.4';
 const DIRECTUS_PORT = process.env.DIRECTUS_PORT ?? '8065';
 const DIRECTUS_URL = `http://localhost:${DIRECTUS_PORT}`;
 

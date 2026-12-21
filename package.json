@@ -1,14 +1,20 @@
 {
   "name": "@devix-tecnologia/directus-extension-mapgrid",
   "version": "2.0.1",
-  "description": "Extension for show map and grid list on Layout Directus",
-  "icon": "extension",
+  "description": "Map and table side by side for any collection with coordinates: record playback, trail, timeline, capture card and distance measuring",
+  "icon": "map",
   "keywords": [
     "directus",
     "directus-extension",
     "directus-extension-layout",
     "map",
-    "grid"
+    "grid",
+    "table",
+    "geolocation",
+    "tracking",
+    "playback",
+    "timeline",
+    "maplibre"
   ],
   "type": "module",
   "license": "MIT",
@@ -29,6 +35,10 @@
     "type": "git",
     "url": "https://github.com/devix-tecnologia/directus-extension-mapgrid"
   },
+  "homepage": "https://github.com/devix-tecnologia/directus-extension-mapgrid#readme",
+  "bugs": {
+    "url": "https://github.com/devix-tecnologia/directus-extension-mapgrid/issues"
+  },
   "engines": {
     "node": ">=22.13.1",
     "pnpm": ">=10.15.0"
@@ -40,6 +50,7 @@
   "files": [
     "dist/",
     "src/contract/",
+    "!src/contract/**/*.test.ts",
     "package.json",
     "pnpm-lock.yaml"
   ],
@@ -89,6 +100,8 @@
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:report": "playwright show-report",
     "test:collection": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/test-collection.ts",
+    "badges": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/badges.ts",
+    "version": "pnpm badges",
     "demo": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/demo.ts",
     "demo:seed-bundle": "esbuild scripts/demo/seed-entry.ts --bundle --platform=node --format=esm --target=node22 --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --outfile=docker/demo/build/mapgrid-demo-seed.mjs",
     "demo:bake": "sh docker/demo/bake.sh",
@@ -104,42 +117,42 @@
   },
   "devDependencies": {
     "@ai-hero/sandcastle": "^0.12.0",
-    "@biomejs/biome": "^2.5.9",
+    "@biomejs/biome": "^2.5.15",
     "@directus/constants": "^13.0.3",
     "@directus/extensions-sdk": "^16.0.2",
-    "@directus/types": "^13.2.3",
+    "@directus/types": "^13.5.0",
     "@playwright/test": "^1.62.1",
     "@semantic-release/git": "^10.0.1",
-    "@semantic-release/github": "^12.0.10",
+    "@semantic-release/github": "^12.0.11",
     "@semantic-release/npm": "^13.2.0",
-    "@storybook/addon-docs": "^10.5.10",
-    "@storybook/vue3-vite": "^10.5.10",
-    "@types/node": "^26.2.0",
-    "@vitejs/plugin-vue": "^6.0.4",
-    "@vitest/coverage-v8": "^4.0.18",
-    "@vue/test-utils": "^2.4.11",
-    "axios": "^1.19.0",
+    "@storybook/addon-docs": "^10.6.11",
+    "@storybook/vue3-vite": "^10.6.11",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vitest/coverage-v8": "^4.1.12",
+    "@vue/test-utils": "^2.6.0",
+    "axios": "^1.22.0",
     "directus-vue": "npm:vue@3.4.27",
     "esbuild": "^0.28.2",
-    "globals": "^16.4.0",
-    "happy-dom": "^20.11.6",
+    "globals": "^16.5.0",
+    "happy-dom": "^20.14.6",
     "husky": "^9.1.7",
-    "lint-staged": "^16.2.3",
+    "lint-staged": "^16.4.0",
     "playwright": "^1.62.1",
     "semantic-release": "^25.0.9",
-    "storybook": "^10.5.10",
+    "storybook": "^10.6.11",
     "storytype": "^0.2.6",
-    "taskin": "^4.4.0",
+    "taskin": "^4.4.2",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.18",
-    "vue": "^3.5.22",
-    "vue-i18n": "^11.4.10",
+    "vitest": "^4.1.12",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.5.2",
     "vue-router": "4.5.1",
-    "vue-tsc": "^3.3.11"
+    "vue-tsc": "^3.4.4"
   },
   "dependencies": {
     "@types/geojson": "^7946.0.16",
-    "maplibre-gl": "^5.8.0"
+    "maplibre-gl": "^5.24.2"
   },
   "lint-staged": {
     "*.{ts,vue}": [
@@ -155,7 +168,15 @@
       "@semantic-release/release-notes-generator",
       "@semantic-release/npm",
       "@semantic-release/github",
-      "@semantic-release/git"
+      [
+        "@semantic-release/git",
+        {
+          "assets": [
+            "package.json",
+            "docs/badges/*.svg"
+          ]
+        }
+      ]
     ]
   }
 }
