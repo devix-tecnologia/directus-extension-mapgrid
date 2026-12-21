@@ -1,5 +1,12 @@
-import type { CardRowOption } from '../services/card-rows/index';
 import type { CameraTracking } from './camera-tracking.contract';
+
+/** One line of the card as the preset keeps it: a display template and, if wanted, its own label. */
+export interface CardRowOption {
+  /** Directus display template: `{{smartphone.brand}} {{smartphone.model}}`. */
+  template: string;
+  /** Shown left of the value; the first field's name when empty. */
+  label?: string;
+}
 
 /**
  * Where the current record's arrow takes its direction from.

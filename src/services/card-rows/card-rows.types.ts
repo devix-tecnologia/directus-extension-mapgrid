@@ -1,10 +1,6 @@
-/** One line of the card as the preset keeps it: a display template and, if wanted, its own label. */
-export interface CardRowOption {
-  /** Directus display template: `{{smartphone.brand}} {{smartphone.model}}`. */
-  template: string;
-  /** Shown left of the value; the first field's name when empty. */
-  label?: string;
-}
+import type { CardRowOption } from '../../contract/index';
+
+export type { CardRowOption };
 
 /** A line ready to draw: the label resolved, and a key that stays put while the line does. */
 export interface CardTemplateRow {
