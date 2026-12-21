@@ -1,14 +1,20 @@
 {
   "name": "@devix-tecnologia/directus-extension-mapgrid",
   "version": "1.5.1",
-  "description": "Extension for show map and grid list on Layout Directus",
-  "icon": "extension",
+  "description": "Map and table side by side for any collection with coordinates: record playback, trail, timeline, capture card and distance measuring",
+  "icon": "map",
   "keywords": [
     "directus",
     "directus-extension",
     "directus-extension-layout",
     "map",
-    "grid"
+    "grid",
+    "table",
+    "geolocation",
+    "tracking",
+    "playback",
+    "timeline",
+    "maplibre"
   ],
   "type": "module",
   "license": "MIT",
@@ -28,6 +34,10 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/devix-tecnologia/directus-extension-mapgrid"
+  },
+  "homepage": "https://github.com/devix-tecnologia/directus-extension-mapgrid#readme",
+  "bugs": {
+    "url": "https://github.com/devix-tecnologia/directus-extension-mapgrid/issues"
   },
   "engines": {
     "node": ">=22.13.1",
@@ -90,6 +100,8 @@
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:report": "playwright show-report",
     "test:collection": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/test-collection.ts",
+    "badges": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/badges.ts",
+    "version": "pnpm badges",
     "demo": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/demo.ts",
     "demo:seed-bundle": "esbuild scripts/demo/seed-entry.ts --bundle --platform=node --format=esm --target=node22 --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --outfile=docker/demo/build/mapgrid-demo-seed.mjs",
     "demo:bake": "sh docker/demo/bake.sh",
@@ -156,7 +168,15 @@
       "@semantic-release/release-notes-generator",
       "@semantic-release/npm",
       "@semantic-release/github",
-      "@semantic-release/git"
+      [
+        "@semantic-release/git",
+        {
+          "assets": [
+            "package.json",
+            "docs/badges/*.svg"
+          ]
+        }
+      ]
     ]
   }
 }
