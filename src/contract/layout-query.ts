@@ -1,5 +1,5 @@
 import { computed, type Ref, type WritableComputedRef } from 'vue';
-import type { LayoutQuery } from '../types';
+import type { LayoutQuery } from './layout-query.types';
 
 /**
  * The parts of the layout query the extension both reads and writes.

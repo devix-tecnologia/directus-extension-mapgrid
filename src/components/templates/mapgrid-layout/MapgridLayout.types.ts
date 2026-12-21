@@ -1,5 +1,6 @@
 import type { HeadingSource, PlaybackTiming } from '../../../contract/index';
 import type { CameraTracking } from '../../../services/camera-tracking/index';
+import type { CardRowOption } from '../../../services/card-rows/index';
 import type { EmbeddedLayout } from '../../../services/embedded-layout/index';
 import type { CollectionSource } from '../../../services/map-centerer/index';
 import type { CardField } from '../../../services/record-card/index';
@@ -63,12 +64,16 @@ export interface MapgridLayoutProps {
   cardImageField?: string;
   /** The fields the card lists; empty, the grid's columns. */
   cardFields?: string[];
+  /** The card's lines, a display template each; `cardFields` is read as lines when this is empty. */
+  cardRows?: CardRowOption[];
   /** The grid's columns, `layoutQuery.fields`. */
   gridFields?: string[];
   /** The query's sort, which says which date the clock suggests. */
   sort?: string[];
   /** The collection's fields, for the card's labels and the time field's suggestion. */
   fieldsInCollection?: CollectionField[];
+  /** The collection's fields and, one many-to-one away, the related ones, by path (`smartphone.icon`). */
+  fieldsWithRelated?: CollectionField[];
   /** The primary key field, to read the records the card and the arrow fetch. */
   primaryKeyField?: { field: string } | null;
   /** The whole query's first and last values of a field, as the server returns them. */

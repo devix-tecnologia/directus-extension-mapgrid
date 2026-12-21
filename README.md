@@ -1,8 +1,10 @@
 # Directus - MapGrid Layout Extension
 
-[![Build](https://img.shields.io/github/actions/workflow/status/devix-tecnologia/directus-extension-mapgrid/release.yml?branch=main)](https://github.com/devix-tecnologia/directus-extension-mapgrid/actions)
-[![Version](https://img.shields.io/npm/v/@devix-tecnologia/directus-extension-mapgrid)](https://www.npmjs.com/package/@devix-tecnologia/directus-extension-mapgrid)
-[![License](https://img.shields.io/npm/l/@devix-tecnologia/directus-extension-mapgrid)](https://github.com/devix-tecnologia/directus-extension-mapgrid/blob/main/License.txt)
+[![Version](https://raw.githubusercontent.com/devix-tecnologia/directus-extension-mapgrid/main/docs/badges/version.svg)](https://www.npmjs.com/package/@devix-tecnologia/directus-extension-mapgrid)
+[![Directus](https://raw.githubusercontent.com/devix-tecnologia/directus-extension-mapgrid/main/docs/badges/directus.svg)](https://directus.io)
+[![Sandboxed](https://raw.githubusercontent.com/devix-tecnologia/directus-extension-mapgrid/main/docs/badges/sandbox.svg)](https://directus.io/docs/guides/extensions/marketplace)
+[![Languages](https://raw.githubusercontent.com/devix-tecnologia/directus-extension-mapgrid/main/docs/badges/languages.svg)](#-português)
+[![License](https://raw.githubusercontent.com/devix-tecnologia/directus-extension-mapgrid/main/docs/badges/license.svg)](https://github.com/devix-tecnologia/directus-extension-mapgrid/blob/main/License.txt)
 
 A Layout-type extension for Directus that displays a collection in map and grid form at the same time. Built by [Devix Tecnologia](https://devix.co).
 
@@ -41,6 +43,9 @@ A Layout-type extension for Directus that displays a collection in map and grid 
   record. Dragging it jumps to that moment — on any page when the query is sorted by that date
 - **Capture card**: the focused record over the map, with its photo — which enlarges on click — its
   fields and its coordinates
+- **Fields of related collections**: the photo, the date, the course and the card's lines can come
+  from a related collection (`smartphone.icon`), picked in a tree that only offers fields of the
+  right kind. A card line is a Directus display template, with a label of its own if wanted
 - **Measuring**: click the map to mark points and read the distance of the last leg and the total;
   a click near a record snaps to it
 - **Reset view**: re-fit the map to the current result set at any time
@@ -351,6 +356,9 @@ Extensão de layout para o Directus que exibe uma coleção simultaneamente em *
   aquela data
 - **Card da captura**: o registro em foco sobre o mapa, com a foto — que amplia ao clicar —, os
   campos e as coordenadas
+- **Campos de coleções relacionadas**: a foto, a data, o rumo e as linhas do card podem vir de uma
+  coleção relacionada (`smartphone.icon`), escolhidos numa árvore que só oferece campos do tipo
+  certo. Cada linha do card é um modelo de exibição do Directus, com rótulo próprio se quiser
 - **Medição**: clique no mapa para marcar pontos e ler a distância do último trecho e a total; um
   clique perto de um registro vai até ele
 - **Reenquadrar**: reajustar o mapa ao resultado atual a qualquer momento

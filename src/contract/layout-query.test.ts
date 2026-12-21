@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
-import type { LayoutQuery } from '../types';
 import { useWritableLayoutQuery } from './layout-query';
+import type { LayoutQuery } from './layout-query.types';
 
 const queryRef = (initial: Partial<LayoutQuery> | null = null) =>
   ref(initial as LayoutQuery | null);

@@ -66,12 +66,14 @@
     </template>
     <div class="field">
       <p class="field-label">{{ t('optionPlaybackTimeField') }}</p>
-      <v-select
+      <field-path-select
         v-model="playbackTimeField"
         class="mapgrid-option__time-field"
-        :items="temporalFields"
+        :collection="props.collection"
+        :fields="fields"
+        :nodes-of="nodesFor(isTemporal)"
         :placeholder="t('optionNone')"
-        show-deselect
+        clearable
       />
       <small v-if="!props.playbackTimeField" class="hint" data-time-field-hint>
         {{
@@ -94,10 +96,12 @@
     </div>
     <div v-if="headingSource === 'field'" class="field">
       <p class="field-label">{{ t('optionHeadingField') }}</p>
-      <v-select
+      <field-path-select
         v-model="headingField"
         class="mapgrid-option__heading-field"
-        :items="numericFields"
+        :collection="props.collection"
+        :fields="fields"
+        :nodes-of="nodesFor(isNumeric)"
         :placeholder="t('optionNone')"
       />
     </div>
@@ -123,22 +127,23 @@
     <template v-if="showCard">
       <div class="field">
         <p class="field-label">{{ t('optionCardImageField') }}</p>
-        <v-select
+        <field-path-select
           v-model="cardImageField"
           class="mapgrid-option__card-image"
-          :items="fileFields"
+          :collection="props.collection"
+          :fields="fields"
+          :nodes-of="nodesFor(isFile)"
           :placeholder="t('optionNone')"
-          show-deselect
+          clearable
         />
       </div>
       <div class="field">
         <p class="field-label">{{ t('optionCardFields') }}</p>
-        <v-select
-          v-model="cardFields"
-          class="mapgrid-option__card-fields"
-          :items="textualFields"
-          multiple
-          show-deselect
+        <card-rows-editor
+          v-model="cardRows"
+          class="mapgrid-option__card-rows"
+          :collection="props.collection"
+          :label-for="labelFor"
         />
       </div>
     </template>
@@ -155,6 +160,9 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { HeadingSource, PlaybackTiming } from '../../../contract/index';
+import { type CardRowOption, CardRows } from '../../../services/card-rows/index';
+import type { CatalogField } from '../../../services/field-catalog/index';
+import { FieldTree, type FieldTreeNode } from '../../../services/field-tree/index';
 import {
   PLAYBACK_SPEEDS,
   PLAYBACK_TIMINGS,
@@ -164,6 +172,8 @@ import { HEADING_SOURCES, RecordHeading } from '../../../services/record-heading
 import { RecordInstants, TEMPORAL_FIELD_TYPES } from '../../../services/record-instants/index';
 import { MAX_TRAIL_LENGTH, TrailPath } from '../../../services/trail-path/index';
 import { MESSAGES } from '../../../shared/messages';
+import { CardRowsEditor } from '../../molecules/card-rows-editor/index';
+import { type FieldPathOption, FieldPathSelect } from '../../molecules/field-path-select/index';
 import type { MapgridOptionsEmits, MapgridOptionsProps } from './MapgridOptions.types';
 
 const props = defineProps<MapgridOptionsProps>();
@@ -210,31 +220,29 @@ const playbackSpeed = computed<number, unknown>({
   set: (value) => emit('update:playbackSpeed', tempo.speedFrom(Number(value))),
 });
 
-const fields = computed(() => props.fieldsInCollection ?? []);
-const itemsOf = (accept: (field: (typeof fields.value)[number]) => boolean) =>
-  fields.value
-    .filter(accept)
-    .map((field) => ({ text: field.name?.trim() || field.field, value: field.field }));
+const fields = computed(() => props.fieldsWithRelated ?? props.fieldsInCollection ?? []);
 
-const temporalFields = computed(() =>
-  itemsOf((field) => TEMPORAL_FIELD_TYPES.includes(field.type))
+/** Without the app's schema (a story, a test), the collection's own fields and no relations. */
+const tree = computed(
+  () =>
+    new FieldTree(
+      props.fieldTreeSource ?? {
+        fieldsOf: () => (props.fieldsInCollection ?? []) as CatalogField[],
+        relatedCollectionOf: () => null,
+      }
+    )
 );
+const nodesFor =
+  (accept: (field: FieldPathOption) => boolean) =>
+  (collection: string, parent?: FieldTreeNode): FieldTreeNode[] =>
+    tree.value.children(collection, { accept: accept as (field: CatalogField) => boolean }, parent);
+
+const isTemporal = (field: FieldPathOption): boolean => TEMPORAL_FIELD_TYPES.includes(field.type);
 const NUMERIC_TYPES = ['integer', 'bigInteger', 'float', 'decimal'];
-const numericFields = computed(() => itemsOf((field) => NUMERIC_TYPES.includes(field.type)));
-const fileFields = computed(() =>
-  itemsOf(
-    (field) =>
-      field.type === 'uuid' &&
-      (field.meta?.special?.includes('file') === true || field.meta?.interface === 'file-image')
-  )
-);
-/** Fields with a value of their own: the card is text, so relations and groups stay out. */
-const textualFields = computed(() =>
-  itemsOf(
-    (field) => field.type !== 'alias' && field.type !== 'json' && !field.type.startsWith('geometry')
-  )
-);
-
+const isNumeric = (field: FieldPathOption): boolean => NUMERIC_TYPES.includes(field.type);
+const isFile = (field: FieldPathOption): boolean =>
+  field.type === 'uuid' &&
+  (field.meta?.special?.includes('file') === true || field.meta?.interface === 'file-image');
 /** Shown, never written: the clock only reads the sort when nothing was chosen. */
 const suggestedTimeField = computed(() =>
   new RecordInstants({
@@ -284,16 +292,17 @@ const tourOnFirstVisit = computed<boolean, unknown>({
   set: (value) => emit('update:tourOnFirstVisit', Boolean(value)),
 });
 
-const cardFields = computed<string[], unknown>({
-  get: () => props.cardFields ?? [],
-  set: (value) =>
-    emit(
-      'update:cardFields',
-      Array.isArray(value)
-        ? value.filter((field): field is string => typeof field === 'string')
-        : []
-    ),
+const cardLines = new CardRows();
+/** A preset from before the lines shows its fields as lines; editing writes the lines. */
+const cardRows = computed<CardRowOption[], CardRowOption[]>({
+  get: () => cardLines.optionsFrom({ cardRows: props.cardRows, cardFields: props.cardFields }),
+  set: (value) => emit('update:cardRows', value),
 });
+const labelFor = (template: string): string => {
+  const [first] = cardLines.fieldsOf([template]);
+  if (!first) return '';
+  return fields.value.find((field) => field.field === first)?.name?.trim() || first;
+};
 </script>
 
 <style scoped>
