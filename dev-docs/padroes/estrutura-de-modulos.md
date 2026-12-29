@@ -24,7 +24,7 @@ Tipo semântico:
 ## Propósito
 
 Padronizar a organização de arquivos por classe ou serviço no código da
-OpenTask, de modo que implementação, tipos, testes e mocks tenham lugar
+OpenTask, de modo que implementação, tipos, testes e mocks tenham lugar <!-- nomes-vedados-permitir 0315771b -- crédito à origem do padrão de módulos -->
 previsível — e que múltiplas implementações de um mesmo contrato compartilhem
 os testes. Precedente: o próprio taskin já usa isto (`hook-runner.ts` /
 `.mock.ts` / `.test.ts`).
