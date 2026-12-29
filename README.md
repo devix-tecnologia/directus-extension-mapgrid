@@ -307,6 +307,11 @@ of the same work — a stale image advertises a product that no longer exists.
 rather than a chore. The README is two complete documents, one per language, so
 behaviour described in prose has to be corrected in both.
 
+This repository is public: no private name (a client, an unreleased product or project) goes
+into code, tasks, commit messages or screenshots. A pre-commit and a commit-msg hook, and the
+`Verify` workflow, refuse the names of a list kept outside the repository
+(`padroes nomes-vedados`, from `@devix-tecnologia/padroes`).
+
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/amazing-feature`)
 3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
@@ -624,6 +629,11 @@ produto que não existe mais. O `pnpm screenshot` refaz a imagem contra um
 Directus de verdade, então isso é um comando e não uma tarefa manual. O README
 são dois documentos completos, um por idioma, então comportamento descrito em
 texto precisa ser corrigido nos dois.
+
+Este repositório é público: nenhum nome privado (cliente, produto ou projeto que ainda não
+abriu) entra em código, tasks, mensagens de commit ou capturas. Os ganchos de pre-commit e
+commit-msg e o workflow `Verify` recusam os nomes de uma lista que fica fora do repositório
+(`padroes nomes-vedados`, do `@devix-tecnologia/padroes`).
 
 1. Faça um fork do repositório
 2. Crie sua branch (`git checkout -b feature/recurso-incrivel`)
