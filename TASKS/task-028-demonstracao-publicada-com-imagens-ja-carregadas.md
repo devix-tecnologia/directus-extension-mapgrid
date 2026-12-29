@@ -7,8 +7,7 @@
 
 ## Description
 Pedido do Sidarta: publicar a demonstração somente leitura (task-026) como
-imagem Docker e pô-la no ar num CapRover
-(https://mapgrid.geohub.tecnologia.vix.br), sem guardar nada entre reinícios e <!-- nomes-vedados-permitir 0417a0c6 -- endereço público da demonstração -->
+imagem Docker e pô-la no ar num CapRover, sem guardar nada entre reinícios e
 subindo rápido.
 
 ## Tasks

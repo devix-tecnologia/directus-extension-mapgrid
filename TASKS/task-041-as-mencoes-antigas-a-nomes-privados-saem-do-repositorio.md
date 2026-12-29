@@ -44,4 +44,4 @@ job de CI reprova até elas saírem. Sidarta viu a lista e autorizou a limpeza e
   unidade 552 + 4; testes do `.sandcastle` passam.
 - Não conferido: os e2e, que só mudaram em comentário.
 - Depois, a pedido de Sidarta em 29/12/2026, saíram também os três créditos à origem do padrão
-  de módulos: resta uma permissão, a do endereço público da demonstração (43 limpos, 1 permitido).
+  de módulos e o endereço da demonstração: 44 limpos, nenhuma permissão.
