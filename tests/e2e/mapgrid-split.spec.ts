@@ -57,6 +57,6 @@ test.describe('MapGrid — sharing the height between map and grid', () => {
 
     await expect
       .poll(async () => (await readMapGridPresetOptions(LPR_COLLECTION)).mapShare)
-      .toBe(0.6);
+      .toBe(0.7);
   });
 });

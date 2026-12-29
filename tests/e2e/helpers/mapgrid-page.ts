@@ -64,8 +64,12 @@ const SIDEBAR_ALREADY_COLLAPSED = (): void => {
   };
 };
 
-export async function login(page: Page): Promise<void> {
-  await page.addInitScript(SIDEBAR_ALREADY_COLLAPSED);
+export async function login(
+  page: Page,
+  /** `false` leaves the MapGrid to collapse the sidebar itself, as on a first visit. */
+  sidebarAlreadyCollapsed = true
+): Promise<void> {
+  if (sidebarAlreadyCollapsed) await page.addInitScript(SIDEBAR_ALREADY_COLLAPSED);
   await page.goto('/admin/login');
   await page
     .locator('input[type="email"], input[name="email"]')

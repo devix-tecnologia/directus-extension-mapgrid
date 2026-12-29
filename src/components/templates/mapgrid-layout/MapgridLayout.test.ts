@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   computed,
   defineComponent,
@@ -34,10 +34,13 @@ function fakeEmbedded(
   const component = defineComponent({
     name: `embedded-${id}`,
     inheritAttrs: false,
-    setup() {
+    setup(_, { slots }) {
       received.attrs = useAttrs();
       return () =>
         h('div', { class: `embedded-${id}` }, [
+          typeof state.drawnSlot === 'string'
+            ? slots[state.drawnSlot]?.(state.drawnSlotScope as Record<string, unknown>)
+            : null,
           h('table', [
             h(
               'tbody',
@@ -399,6 +402,8 @@ function mountWalk(
     itemFields?: (id: string | number) => Record<string, unknown>;
     /** Any other prop the layout takes. */
     props?: Record<string, unknown>;
+    /** The slots the Directus page hands the layout. */
+    slots?: Record<string, (scope: Record<string, unknown>) => unknown>;
   } = {}
 ) {
   const ids = options.ids ?? [1, 2, 3];
@@ -444,6 +449,7 @@ function mountWalk(
       queryKey: 'first-query',
       ...options.props,
     },
+    slots: options.slots,
     global: { components: directusComponentStubs },
   });
 
@@ -1477,13 +1483,116 @@ describe('MapgridLayout — the Directus sidebar', () => {
   });
 });
 
+describe('MapgridLayout — a grid with no row', () => {
+  const PAGE_SLOTS = {
+    'no-results': () => h('p', { class: 'page-no-results' }, 'No Results'),
+    'no-items': () => h('p', { class: 'page-no-items' }, 'No Items'),
+    error: (scope: Record<string, unknown>) =>
+      h('p', { class: 'page-error' }, String((scope.error as Error).message)),
+  };
+
+  const gridWith = async (
+    drawnSlot: string,
+    props: Record<string, unknown> = {},
+    drawnSlotScope: Record<string, unknown> = {}
+  ): Promise<string> => {
+    const { wrapper, gridState } = mountWalk({ ids: [], props, slots: PAGE_SLOTS });
+    gridState.drawnSlotScope = drawnSlotScope;
+    gridState.drawnSlot = drawnSlot;
+    await nextTick();
+    return wrapper.get('.mapgrid-pane--grid').text();
+  };
+
+  it('draws what the page says of a filter that found nothing, though the grid takes it for an empty collection', async () => {
+    const filterUser = { _and: [{ plate: { _eq: 'ABC1D23' } }] };
+
+    expect(await gridWith('no-items', { filterUser })).toBe('No Results');
+  });
+
+  it('draws the same when it was the search that found nothing', async () => {
+    expect(await gridWith('no-results', { search: 'ABC1D23' })).toBe('No Results');
+  });
+
+  it('draws what the page says of an empty collection when nothing was searched or filtered', async () => {
+    expect(await gridWith('no-items', { filterUser: null, search: null })).toBe('No Items');
+  });
+
+  it('draws the page error with what the grid tells of it', async () => {
+    expect(await gridWith('error', {}, { error: new Error('Forbidden') })).toBe('Forbidden');
+  });
+
+  it('draws none of it while the grid has rows', () => {
+    const { wrapper } = mountWalk({ slots: PAGE_SLOTS });
+
+    expect(wrapper.find('.page-no-results, .page-no-items, .page-error').exists()).toBe(false);
+  });
+});
+
+describe('MapgridLayout — the height it takes', () => {
+  const VIEWPORT = 1050;
+  const shell = { top: 60 };
+  const observers: (() => void)[] = [];
+
+  class ShellResizeObserver {
+    constructor(callback: () => void) {
+      observers.push(callback);
+    }
+    observe(): void {}
+    disconnect(): void {}
+  }
+
+  const rootHeight = (wrapper: VueWrapper): string =>
+    (wrapper.get('.mapgrid-layout').element as HTMLElement).style.height;
+
+  const mountInShell = async (top: number): Promise<VueWrapper> => {
+    shell.top = top;
+    observers.length = 0;
+    vi.stubGlobal('ResizeObserver', ShellResizeObserver);
+    vi.stubGlobal('innerHeight', VIEWPORT);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ top: shell.top, height: 0, left: 0, width: 0, right: 0, bottom: 0 }) as DOMRect
+    );
+    const { wrapper } = mountWalk();
+    await nextTick();
+    await nextTick();
+    return wrapper;
+  };
+
+  const shellSettles = async (top: number): Promise<void> => {
+    shell.top = top;
+    for (const notify of observers) notify();
+    await nextTick();
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('takes all that is left of the window below where it starts', async () => {
+    expect(rootHeight(await mountInShell(60))).toBe('990px');
+  });
+
+  it('takes the whole height once the shell settles, having mounted with the navigation still stacked above it', async () => {
+    const wrapper = await mountInShell(298);
+    expect(rootHeight(wrapper)).toBe('752px');
+
+    await shellSettles(60);
+
+    expect(rootHeight(wrapper)).toBe('990px');
+  });
+});
+
 describe('MapgridLayout — sharing the height', () => {
   const gridBasis = (wrapper: VueWrapper): string =>
     (wrapper.get('.mapgrid-pane--grid').element as HTMLElement).style.flexBasis;
 
-  it('gives the grid what the map leaves, 40% by default', () => {
-    expect(gridBasis(mountWalk().wrapper)).toBe('40%');
-    expect(gridBasis(mountWalk({ props: { mapShare: 0.7 } }).wrapper)).toBe('30%');
+  it('gives the grid 30% when the preset has no share', () => {
+    expect(gridBasis(mountWalk().wrapper)).toBe('30%');
+  });
+
+  it('gives the grid what the share stored in the preset leaves', () => {
+    expect(gridBasis(mountWalk({ props: { mapShare: 0.55 } }).wrapper)).toBe('45%');
   });
 
   it('follows the handle while dragged, and stores the share only on release', async () => {
@@ -1506,6 +1615,6 @@ describe('MapgridLayout — sharing the height', () => {
 
     walk.wrapper.findComponent({ name: 'PaneSplitter' }).vm.$emit('reset');
 
-    expect(setMapShare).toHaveBeenCalledWith(0.6);
+    expect(setMapShare).toHaveBeenCalledWith(0.7);
   });
 });

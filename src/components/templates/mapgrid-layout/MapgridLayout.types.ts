@@ -91,6 +91,10 @@ export interface MapgridLayoutProps {
   collection?: string;
   /** Closes the Directus right sidebar, which the app opens on wide screens. */
   collapseSidebar?: () => void;
+  /** The filter the person set, as Directus hands it to every layout; `null` without one. */
+  filterUser?: Record<string, unknown> | null;
+  /** The text searched for, as Directus hands it to every layout. */
+  search?: string | null;
   /** The map's share of the height, as stored in the preset. */
   mapShare?: number;
   /** Stores the share — a callback for the same reason as `setCameraTracking`. */
