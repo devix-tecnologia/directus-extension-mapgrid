@@ -115,10 +115,10 @@ export const MESSAGES = {
       'Both show the same query. Click a point to mark its row in the grid; click a row to take the map to it.',
     tourGridTitle: 'The Directus grid',
     tourGridBody:
-      'Pick columns with the +, sort from the header menu, and select rows to edit or delete them all at once.',
+      'Pick columns with the +, which offers the fields this collection has; sort from the header menu, and select rows to edit or delete them all at once.',
     tourFiltersTitle: 'Search and filters',
     tourFiltersBody:
-      'Filter by status, municipality, neighbourhood or address: the filter narrows the map and the grid alike.',
+      'Search, or filter by any field of this collection: the filter narrows the map and the grid alike.',
     tourNavigationTitle: 'Walk the records',
     tourNavigationBody:
       'First, previous, next and last, in the order of the query; the page turns by itself. Keys: ← → Home End.',
@@ -140,6 +140,51 @@ export const MESSAGES = {
       'Turn the ruler on and click the map: near a record, the point snaps to it. It shows the last leg and the total.',
     tourResetTitle: 'Reset the view',
     tourResetBody: 'Fits the map to every record of the query again.',
+    tourChoose: 'Which tour?',
+    tourLayoutOptions: 'Layout Options',
+    tourScriptUse: 'How to use it',
+    tourScriptAdjust: 'How to set it up',
+    tourRestricted: 'Part of it is left out because your profile cannot read those fields.',
+    tourCardOffBody:
+      'This layout can show the focused record in a card, with its photo and fields. It is off here: whoever sets the layout up turns it on in {where} › {card}.',
+    tourTimelineOffBody:
+      'A time axis of the records appears here once a date field is chosen, in {where} › {playback} › {timeField}.',
+    tourOptionsTitle: 'Where it is all set',
+    tourOptionsBody:
+      'Everything this tour shows is set here, under {where}. What you change is kept for you; a bookmark keeps it under a name.',
+    tourOptionsOffBody:
+      'Open the sidebar, with the button at the top right, and then {where}: everything this tour shows is set there.',
+    tourColumnsTitle: 'Columns of the grid',
+    tourColumnsBody:
+      'The + at the end of the header adds a column. It offers the fields this collection has and those of the collections related to it: a field that is not in the list does not exist here, or your profile cannot read it.',
+    tourCardSetupTitle: 'Turning the card on',
+    tourCardSetupBody:
+      'This card is turned on and off in {where} › {card} › {showCard}. Its lines are chosen there too: one field each, or a text with several.',
+    tourCardSetupOffBody:
+      'The card with the focused record is off. Turn it on in {where} › {card} › {showCard}, then choose its lines.',
+    tourPhotoTitle: 'The photo',
+    tourPhotoBody: 'The photo comes from the field chosen in {where} › {card} › {photoField}.',
+    tourPhotoOffBody:
+      'No photo is shown. With the card on, choose an image field in {where} › {card} › {photoField}.',
+    tourClockTitle: 'The time field',
+    tourClockBody:
+      'The timeline and the data clock read the date chosen in {where} › {playback} › {timeField}.',
+    tourClockOffBody:
+      'There is no timeline yet: choose a date field in {where} › {playback} › {timeField}.',
+    tourPathsTitle: 'Trail and routes',
+    tourPathsBody:
+      'The trail joins the records you visited; the routes join the records of the page by a field, such as a plate. They are set in {where} › {trail} and › {routes}.',
+    tourPathsOffBody:
+      'Nothing is joined on the map yet. {where} › {trail} says how many visited records are joined; › {routes} joins the records of the page by a field, such as a plate.',
+    tourBasemapTitle: 'The map itself',
+    tourBasemapBody:
+      'The basemap, the geometry field and the text of a point are in {where} › {map}.',
+    tourSplitTitle: 'How much map, how much grid',
+    tourSplitBody:
+      'Drag this handle to give the map or the grid more room; a double click puts the default back.',
+    tourBookmarkTitle: 'Save it as a bookmark',
+    tourBookmarkBody:
+      'The bookmark icon beside the title keeps the filters and all these options under a name, for you only; inside a bookmark of yours, it saves what you changed. Sharing with everyone is for an administrator: in Settings › Bookmarks, change the scope of the bookmark.',
   },
   'pt-BR': {
     loading: 'Carregando…',
@@ -252,10 +297,10 @@ export const MESSAGES = {
       'Os dois mostram a mesma consulta. Clique num ponto para marcar a linha na grade; clique numa linha para levar o mapa até ela.',
     tourGridTitle: 'A grade do Directus',
     tourGridBody:
-      'Escolha colunas no +, ordene pelo menu do cabeçalho e selecione linhas para editar ou excluir todas de uma vez.',
+      'Escolha colunas no +, que oferece os campos que esta coleção tem; ordene pelo menu do cabeçalho e selecione linhas para editar ou excluir todas de uma vez.',
     tourFiltersTitle: 'Busca e filtros',
     tourFiltersBody:
-      'Filtre por status, município, bairro ou endereço: o filtro vale para o mapa e para a grade.',
+      'Busque, ou filtre por qualquer campo desta coleção: o filtro vale para o mapa e para a grade.',
     tourNavigationTitle: 'Percorrer os registros',
     tourNavigationBody:
       'Primeiro, anterior, próximo e último, na ordem da consulta; a página vira sozinha. Atalhos: ← → Home End.',
@@ -277,6 +322,51 @@ export const MESSAGES = {
       'Ligue a régua e clique no mapa: perto de um registro, o ponto vai até ele. Mostra o último trecho e o total.',
     tourResetTitle: 'Reenquadrar',
     tourResetBody: 'Ajusta o mapa de novo a todos os registros da consulta.',
+    tourChoose: 'Qual apresentação?',
+    tourLayoutOptions: 'Opções de Layout',
+    tourScriptUse: 'Como usar',
+    tourScriptAdjust: 'Como ajustar',
+    tourRestricted: 'Parte dele fica de fora porque o seu perfil não tem leitura desses campos.',
+    tourCardOffBody:
+      'Este layout pode mostrar o registro em foco num card, com a foto e os campos. Aqui está desligado: quem ajusta o layout liga em {where} › {card}.',
+    tourTimelineOffBody:
+      'Um eixo de tempo dos registros aparece aqui quando um campo de data é escolhido, em {where} › {playback} › {timeField}.',
+    tourOptionsTitle: 'Onde tudo se ajusta',
+    tourOptionsBody:
+      'Tudo o que esta apresentação mostra se ajusta aqui, em {where}. O que você muda fica guardado para você; um marcador guarda com um nome.',
+    tourOptionsOffBody:
+      'Abra a barra lateral, pelo botão no alto à direita, e depois {where}: tudo o que esta apresentação mostra se ajusta ali.',
+    tourColumnsTitle: 'Colunas da grade',
+    tourColumnsBody:
+      'O + no fim do cabeçalho acrescenta uma coluna. Ele oferece os campos que esta coleção tem e os das coleções ligadas a ela: um campo que não está na lista não existe aqui, ou o seu perfil não tem leitura dele.',
+    tourCardSetupTitle: 'Ligar o card',
+    tourCardSetupBody:
+      'Este card se liga e desliga em {where} › {card} › {showCard}. As linhas dele também se escolhem ali: um campo em cada, ou um texto com vários.',
+    tourCardSetupOffBody:
+      'O card do registro em foco está desligado. Ligue em {where} › {card} › {showCard} e escolha as linhas.',
+    tourPhotoTitle: 'A foto',
+    tourPhotoBody: 'A foto vem do campo escolhido em {where} › {card} › {photoField}.',
+    tourPhotoOffBody:
+      'Nenhuma foto aparece. Com o card ligado, escolha um campo de imagem em {where} › {card} › {photoField}.',
+    tourClockTitle: 'O campo de tempo',
+    tourClockBody:
+      'A linha do tempo e o relógio dos dados leem a data escolhida em {where} › {playback} › {timeField}.',
+    tourClockOffBody:
+      'Ainda não há linha do tempo: escolha um campo de data em {where} › {playback} › {timeField}.',
+    tourPathsTitle: 'Rastro e rotas',
+    tourPathsBody:
+      'O rastro liga os registros que você visitou; as rotas ligam os registros da página por um campo, como a placa. Ajustam-se em {where} › {trail} e › {routes}.',
+    tourPathsOffBody:
+      'Nada está ligado no mapa ainda. {where} › {trail} diz quantos registros visitados são ligados; › {routes} liga os registros da página por um campo, como a placa.',
+    tourBasemapTitle: 'O mapa em si',
+    tourBasemapBody:
+      'O mapa base, o campo de geometria e o texto de um ponto ficam em {where} › {map}.',
+    tourSplitTitle: 'Quanto de mapa, quanto de grade',
+    tourSplitBody:
+      'Arraste esta alça para dar mais espaço ao mapa ou à grade; um duplo clique volta ao padrão.',
+    tourBookmarkTitle: 'Salvar como marcador',
+    tourBookmarkBody:
+      'O ícone de marcador ao lado do título guarda os filtros e todas estas opções com um nome, só para você; dentro de um marcador seu, ele salva o que você mudou. Compartilhar com todos é do administrador: em Configurações › Favoritos, troque o escopo do marcador.',
   },
 } as const;
 

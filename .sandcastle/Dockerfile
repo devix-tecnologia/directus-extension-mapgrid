@@ -72,7 +72,7 @@ ENV PATH="/home/agent/.local/bin:$PATH"
 
 # Configuração global do pnpm, e não flags num comando só.
 #
-# A alternativa já falhou em produção no geohub: o setup passava as flags no
+# A alternativa já falhou noutro projeto: o setup passava as flags no
 # hook e funcionava, mas o agente, mais tarde, rodou um `pnpm` sem elas e caiu
 # num store vazio. Configuração presa a um comando vale enquanto for aquele
 # comando; aqui ela é propriedade do ambiente, então todo pnpm herda —

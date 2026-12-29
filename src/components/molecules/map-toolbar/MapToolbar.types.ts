@@ -1,4 +1,5 @@
 import type { CameraTracking } from '../../../services/camera-tracking/index';
+import type { TourScriptId } from '../../../services/onboarding-tour/index';
 
 export interface MapToolbarType {
   models: MapToolbarModels;
@@ -20,6 +21,8 @@ export interface MapToolbarProps {
   tracking?: CameraTracking;
   /** The measuring tool is on: clicks on the map mark points instead of picking records. */
   measuring?: boolean;
+  /** The tours the help button offers; more than one, and it asks which. Only `use` when absent. */
+  tourScripts?: readonly TourScriptId[];
 }
 
 export interface MapToolbarEmits {
@@ -33,6 +36,6 @@ export interface MapToolbarEmits {
   'update:tracking': [CameraTracking];
   /** Turns the measuring tool on or off. */
   measure: [];
-  /** Starts the tour of the features. */
-  tour: [];
+  /** Starts a tour: the one of whoever uses the layout, or the one of whoever sets it up. */
+  tour: [script: TourScriptId];
 }

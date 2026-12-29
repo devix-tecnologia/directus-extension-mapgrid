@@ -14,7 +14,7 @@ card vinda de `smartphone.icon`.
 Hoje o seletor da imagem só lista arquivos da própria coleção, e o card lê o
 valor direto no registro (`item[campo]`), sem seguir o caminho com ponto.
 
-Para provar, coleções de teste no molde do geohub, com campos em inglês:
+Para provar, coleções de teste no molde de um projeto consumidor, com campos em inglês:
 `test_mapgrid_smartphones` (`brand`, `model`, `icon`) e
 `test_mapgrid_smartphone_tracking` (`smartphone` → smartphones, `location`
 `geometry.Point`, `tracked_at`, `battery_percent`, `speed_kmh`, `accuracy_m`).
@@ -38,7 +38,7 @@ Para provar, coleções de teste no molde do geohub, com campos em inglês:
       vários registros selecionados (smartphones e LPR)
 - [ ] A coleção entra na demonstração
 
-### Decisão do Sidarta (pela sessão do geohub, 2026-10-21)
+### Decisão do Sidarta (2026-10-21)
 Toda opção que aponta para um campo aceita campo de coleção relacionada, em
 qualquer profundidade, com os componentes do próprio Directus:
 - texto (campos do card, título): o modelo de exibição

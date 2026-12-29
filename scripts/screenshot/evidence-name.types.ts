@@ -1,7 +1,7 @@
 /**
  * File names for a task's visual evidence.
  *
- * Brought over from `geohub/scripts/captura-de-tela`, which is where the team
+ * Brought over from another project's screenshot script, which is where the team
  * settled the convention. Only the naming came across: the rest of that module
  * serves a static surface — a directory materialised from a revision and served
  * on a port — and ours is the Directus app, which requires a login and the

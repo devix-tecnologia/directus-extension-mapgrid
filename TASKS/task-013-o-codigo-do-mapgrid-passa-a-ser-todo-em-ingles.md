@@ -9,7 +9,7 @@
 
 O MapGrid é pacote público e o código dele é em inglês — regra no `CLAUDE.md`
 da raiz (decidido por Sidarta em 2026-09-24). Parte do que as tasks 007, 010 e
-012 escreveram saiu em português, seguindo o hábito do geohub. Esta task passa
+012 escreveram saiu em português, seguindo o hábito de outro projeto. Esta task passa
 tudo para inglês, sem mudar comportamento: é renomeação, e os testes (unitários
 e e2e) são a rede.
 

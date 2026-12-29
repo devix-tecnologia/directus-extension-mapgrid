@@ -52,7 +52,7 @@ processo do host morre, o trabalho fica commitado na branch, mas não publicado.
 
 ## A fila: **menor `Priority` vence**
 
-É a diferença que mais importa em relação à mesma pasta no `geohub`, e copiar de
+É a diferença que mais importa em relação à mesma pasta de outro projeto, e copiar de
 lá sem trocar isto inverteria a fila.
 
 No taskin, `Priority` é gravada no campo `order` da tarefa: ela é a **posição**

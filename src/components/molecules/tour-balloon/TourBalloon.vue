@@ -1,19 +1,30 @@
 <template>
   <Teleport to="body">
-    <div v-if="props.anchor" class="tour-spotlight" data-tour-spotlight :style="spotlightStyle" />
+    <div v-if="props.centred" class="tour-backdrop" data-tour-backdrop />
+    <div
+      v-else-if="props.anchor"
+      class="tour-spotlight"
+      data-tour-spotlight
+      :style="spotlightStyle"
+    />
     <section
-      v-if="props.anchor"
+      v-if="props.anchor || props.centred"
       ref="balloon"
       class="tour-balloon"
-      :class="`tour-balloon--${place.side}`"
+      :class="props.centred ? 'tour-balloon--centred' : `tour-balloon--${place.side}`"
       role="dialog"
       aria-modal="false"
       :aria-label="props.title"
       data-tour-balloon
       :data-tour-step="props.stepId"
-      :style="{ top: `${place.top}px`, left: `${place.left}px`, '--tour-arrow': `${place.arrow}px` }"
+      :data-tour-centred="props.centred ? '' : undefined"
+      :style="
+        props.centred
+          ? undefined
+          : { top: `${place.top}px`, left: `${place.left}px`, '--tour-arrow': `${place.arrow}px` }
+      "
     >
-      <span class="tour-balloon__arrow" aria-hidden="true" />
+      <span v-if="!props.centred" class="tour-balloon__arrow" aria-hidden="true" />
       <header class="tour-balloon__header">
         <span class="tour-balloon__count" data-tour-count>
           {{ t('tourCount', { number: props.number, total: props.total }) }}
@@ -118,6 +129,20 @@ export default {
 </script>
 
 <style scoped>
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+
+.tour-balloon--centred {
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+}
+
 /* the feature stays lit; the rest of the screen dims under the outline's shadow */
 .tour-spotlight {
   position: fixed;

@@ -70,6 +70,7 @@
           @play="startPlayback"
           @stop="stopPlayback"
           @measure="toggleMeasure"
+          :tour-scripts="tourScripts"
           @tour="startTour"
           @update:tracking="props.setCameraTracking?.($event)"
         />
@@ -117,10 +118,11 @@
       v-if="tourPosition"
       :step-id="tourPosition.step.id"
       :title="t(TOUR_TEXT[tourPosition.step.id].title)"
-      :body="t(TOUR_TEXT[tourPosition.step.id].body)"
+      :body="tourBody"
       :number="tourPosition.number"
       :total="tourPosition.total"
       :anchor="tourAnchor"
+      :centred="tourPosition.explained || tourPosition.step.anchors.length === 0"
       @next="moveTour('next')"
       @previous="moveTour('previous')"
       @close="finishTour"
@@ -157,8 +159,11 @@ import {
 } from '../../../services/keyboard-navigation/index';
 import { DirectusMapCenterer } from '../../../services/map-centerer/index';
 import {
+  LAYOUT_OPTIONS_PLACE,
   OnboardingTour,
+  TOUR_SCRIPTS,
   type TourPosition,
+  type TourScriptId,
   type TourStep,
   type TourStepId,
 } from '../../../services/onboarding-tour/index';
@@ -369,11 +374,23 @@ const currentPoint = computed<ScreenPoint | null>(() => {
   return currentPointer.value?.screenPointOf(item) ?? null;
 });
 
+/** Directus refuses a whole request for one forbidden field: what the person cannot read is never asked for. */
+const readable = (path: string | null | undefined): string | null =>
+  path && (props.readableField?.(path) ?? true) ? path : null;
+
+const headingField = computed(() => readable(props.headingField));
+const routeField = computed(() => readable(props.routeField));
+const cardImageField = computed(() =>
+  props.cardImageField && (props.showableFile?.(props.cardImageField) ?? true)
+    ? readable(props.cardImageField)
+    : null
+);
+
 const heading = new RecordHeading();
 const headingSource = computed(() => heading.sourceFrom(props.headingSource));
 
 const loadHeadingOf = (id: RecordId): void => {
-  const field = props.headingField;
+  const field = headingField.value;
   if (headingSource.value !== 'field' || !field) return;
   void fieldValues
     .load([id], field)
@@ -405,8 +422,8 @@ const currentHeading = computed<{ screen: number | null; geographic: number | nu
     };
   }
 
-  if (headingSource.value === 'field' && props.headingField) {
-    const geographic = heading.fromField(fieldValues.peek(id, props.headingField));
+  if (headingSource.value === 'field' && headingField.value) {
+    const geographic = heading.fromField(fieldValues.peek(id, headingField.value));
     const bearing = currentPointer.value?.bearing() ?? null;
     if (geographic === null || bearing === null) return NO_HEADING;
     return { screen: heading.onScreen(geographic, bearing), geographic };
@@ -519,7 +536,7 @@ const playbackSpeed = computed(() => tempo.speedFrom(props.playbackSpeed));
 /** The chosen field, or the sort's date — offered, never written to the preset. */
 const timeField = computed<string | null>(
   () =>
-    props.playbackTimeField ||
+    readable(props.playbackTimeField) ||
     instants.suggestedField(props.sort, props.fieldsInCollection ?? []) ||
     null
 );
@@ -553,9 +570,9 @@ const ROUTE_COLORS = [
 
 /** Loaded apart from the grid's columns, as every field an option points to. */
 watch(
-  [ids, () => props.routeField],
+  [ids, routeField],
   () => {
-    const field = props.routeField;
+    const field = routeField.value;
     if (!field || ids.value.length === 0) return;
     void fieldValues
       .load(ids.value, field)
@@ -570,7 +587,7 @@ watch(
 const routeLines = computed<MapRoute[]>(() => {
   void valuesVersion.value;
   void paneResizes.value;
-  const field = props.routeField;
+  const field = routeField.value;
   const size = paneSize();
   if (!field || !cameraSettled.value || !size) return [];
 
@@ -825,7 +842,7 @@ let cardRequest = 0;
 /** A line that is one field alone keeps the MapGrid's own formatting; a composed one goes to Directus. */
 const SINGLE_FIELD = /^\s*{{\s*([^{}\s]+?)\s*}}\s*$/;
 
-const cardLineOptions = computed(() => {
+const allCardLineOptions = computed(() => {
   const geometry = props.map?.state?.geometryField;
   return cardLines
     .optionsFrom({
@@ -839,12 +856,18 @@ const cardLineOptions = computed(() => {
     });
 });
 
+const cardLineOptions = computed(() =>
+  allCardLineOptions.value.filter((option) =>
+    cardLines.fieldsOf([option.template]).every((path) => readable(path))
+  )
+);
+
 const cardFieldList = computed<string[]>(() =>
   cardLines.fieldsOf(cardLineOptions.value.map((option) => option.template))
 );
 
 watch(
-  [currentId, () => props.showCard, cardFieldList, () => props.cardImageField, cardCollapsed],
+  [currentId, () => props.showCard, cardFieldList, cardImageField, cardCollapsed],
   () => {
     const request = ++cardRequest;
     const id = currentId.value;
@@ -854,13 +877,15 @@ watch(
       return;
     }
     const fields = [primaryKey(), ...cardFieldList.value];
-    if (props.cardImageField) fields.push(props.cardImageField);
+    if (cardImageField.value) fields.push(cardImageField.value);
 
     void (props.fetchItems?.([id], fields) ?? Promise.resolve([]))
       .then(([item]) => {
         if (request === cardRequest) cardItem.value = item ?? null;
       })
-      .catch(() => {});
+      .catch(() => {
+        if (request === cardRequest) cardItem.value = null;
+      });
   },
   { immediate: true }
 );
@@ -892,8 +917,8 @@ const card = computed<{
   });
   const [first, ...rows] = lines;
   const coordinate = currentPointer.value?.coordinateOf(itemFor(id)) ?? null;
-  const imageId = props.cardImageField
-    ? imageIdOf(fieldPath.firstAt(item, props.cardImageField))
+  const imageId = cardImageField.value
+    ? imageIdOf(fieldPath.firstAt(item, cardImageField.value))
     : null;
   return {
     title: (first?.template ? plainText(first.template, item) : first?.value) || String(id),
@@ -988,7 +1013,8 @@ const onPaneClick = (event: MouseEvent): void => {
   if (coordinate) measured.value = [...measured.value, coordinate];
 };
 
-const TOUR_TEXT: Record<TourStepId, { title: MessageKey; body: MessageKey }> = {
+/** `off` is what the step says when its feature is not on screen: what it does, and where it is turned on. */
+const TOUR_TEXT: Record<TourStepId, { title: MessageKey; body: MessageKey; off?: MessageKey }> = {
   map: { title: 'tourMapTitle', body: 'tourMapBody' },
   grid: { title: 'tourGridTitle', body: 'tourGridBody' },
   filters: { title: 'tourFiltersTitle', body: 'tourFiltersBody' },
@@ -996,21 +1022,81 @@ const TOUR_TEXT: Record<TourStepId, { title: MessageKey; body: MessageKey }> = {
   playback: { title: 'tourPlaybackTitle', body: 'tourPlaybackBody' },
   tracking: { title: 'tourTrackingTitle', body: 'tourTrackingBody' },
   heading: { title: 'tourHeadingTitle', body: 'tourHeadingBody' },
-  card: { title: 'tourCardTitle', body: 'tourCardBody' },
-  timeline: { title: 'tourTimelineTitle', body: 'tourTimelineBody' },
+  card: { title: 'tourCardTitle', body: 'tourCardBody', off: 'tourCardOffBody' },
+  timeline: { title: 'tourTimelineTitle', body: 'tourTimelineBody', off: 'tourTimelineOffBody' },
   measure: { title: 'tourMeasureTitle', body: 'tourMeasureBody' },
   reset: { title: 'tourResetTitle', body: 'tourResetBody' },
+  options: { title: 'tourOptionsTitle', body: 'tourOptionsBody', off: 'tourOptionsOffBody' },
+  columns: { title: 'tourColumnsTitle', body: 'tourColumnsBody' },
+  cardSetup: {
+    title: 'tourCardSetupTitle',
+    body: 'tourCardSetupBody',
+    off: 'tourCardSetupOffBody',
+  },
+  photo: { title: 'tourPhotoTitle', body: 'tourPhotoBody', off: 'tourPhotoOffBody' },
+  clock: { title: 'tourClockTitle', body: 'tourClockBody', off: 'tourClockOffBody' },
+  paths: { title: 'tourPathsTitle', body: 'tourPathsBody', off: 'tourPathsOffBody' },
+  basemap: { title: 'tourBasemapTitle', body: 'tourBasemapBody' },
+  split: { title: 'tourSplitTitle', body: 'tourSplitBody' },
+  bookmark: { title: 'tourBookmarkTitle', body: 'tourBookmarkBody' },
 };
 
-const tour = new OnboardingTour();
+const TOURS: Record<TourScriptId, OnboardingTour> = {
+  use: new OnboardingTour(TOUR_SCRIPTS.use),
+  adjust: new OnboardingTour(TOUR_SCRIPTS.adjust),
+};
+let tour = TOURS.use;
+
+/** The tour of the layout options is for whoever can open them: the app's sidebar is where they are. */
+const tourScripts = ref<TourScriptId[]>(['use']);
+onMounted(() => {
+  if (document.querySelector(LAYOUT_OPTIONS_PLACE)) {
+    tourScripts.value = ['use', 'adjust'];
+  }
+});
+
+/** The names the options go by, so a balloon sends the person to the label that is on screen. */
+const tourPlaces = computed(() => ({
+  where: t('tourLayoutOptions'),
+  card: t('optionCard'),
+  showCard: t('optionShowCard'),
+  photoField: t('optionCardImageField'),
+  playback: t('optionPlayback'),
+  timeField: t('optionPlaybackTimeField'),
+  trail: t('optionTrail'),
+  routes: t('optionRoutes'),
+  map: t('optionMapSection'),
+}));
+
+/** Something the card would show was left out for this person; no field is named. */
+const cardRestricted = computed(
+  () =>
+    props.showCard === true &&
+    ((props.cardImageField ? cardImageField.value === null : false) ||
+      cardLineOptions.value.length < allCardLineOptions.value.length)
+);
+
+const tourBody = computed(() => {
+  const position = tourPosition.value;
+  if (!position) return '';
+  const text = TOUR_TEXT[position.step.id];
+  const body = t((position.explained && text.off) || text.body, tourPlaces.value);
+  const aboutTheCard = ['card', 'cardSetup', 'photo'].includes(position.step.id);
+  return aboutTheCard && cardRestricted.value ? `${body} ${t('tourRestricted')}` : body;
+});
+
 const tourMemory = new BrowserMemory(TOUR_SEEN);
 const tourPosition = ref<TourPosition | null>(null);
 const tourAnchor = ref<Box | null>(null);
 
-const anchorOf = (step: TourStep): Element | null =>
-  step.scope === 'page'
-    ? document.querySelector(step.anchor)
-    : (layoutRoot.value?.querySelector(step.anchor) ?? null);
+const anchorOf = (step: TourStep): Element | null => {
+  const root: ParentNode | null = step.scope === 'page' ? document : layoutRoot.value;
+  for (const anchor of step.anchors) {
+    const found = root?.querySelector(anchor);
+    if (found) return found;
+  }
+  return null;
+};
 
 const canShow = (step: TourStep): boolean => anchorOf(step) !== null;
 
@@ -1054,11 +1140,17 @@ const TOUR_READY_DEADLINE_MS = 2_000;
  * the arrow has a record before it and the trail a leg to draw — and waits for
  * the card, so the count it shows on the first balloon is the count to the end.
  */
-const startTour = async (): Promise<void> => {
+const startTour = async (script: TourScriptId = 'use'): Promise<void> => {
+  tour.stop();
+  tour = TOURS[script];
   stopPlayback();
   if (measuring.value) toggleMeasure();
   // the tour presents the card, so it has to be open
   cardCollapsed.value = false;
+  // asked for while the page is still arriving, it would find no record to put in focus
+  if (ids.value.length === 0 && loading.value) {
+    await waitUntil(() => ids.value.length > 0 || !loading.value, TOUR_READY_DEADLINE_MS);
+  }
   if (currentId.value === null) {
     manualStep((position) => sequence.first(position));
     await nextTick();

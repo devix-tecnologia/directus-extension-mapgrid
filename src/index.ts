@@ -21,6 +21,7 @@ import {
   type EmbeddedLayout,
   embedLayout,
 } from './services/embedded-layout/index';
+import { FieldAccess } from './services/field-access/index';
 import { type CatalogField, FieldCatalog } from './services/field-catalog/index';
 import { FieldPath } from './services/field-path/index';
 import type { FieldTreeSource } from './services/field-tree/index';
@@ -112,6 +113,16 @@ export default defineLayout<LayoutOptions, LayoutQuery | null>({
       },
     };
     const catalog = new FieldCatalog(fieldTreeSource);
+    const fieldAccess = new FieldAccess(fieldTreeSource);
+    const readableField = (path: string): boolean =>
+      !collection.value || fieldAccess.canRead(collection.value, path);
+    const showableFile = (path: string): boolean =>
+      !collection.value || fieldAccess.canShowFile(collection.value, path);
+    /** The Directus map asks for every field of its template: one it is refused, and no point is drawn. */
+    const readableTemplate = (template: string): string | undefined =>
+      collection.value
+        ? (fieldAccess.readableTemplate(collection.value, template) ?? undefined)
+        : template;
 
     /** The Directus app store: where the right sidebar's open state lives. */
     const appStore = (useStores().useAppStore?.() ?? null) as { sidebarOpen?: boolean } | null;
@@ -148,10 +159,21 @@ export default defineLayout<LayoutOptions, LayoutQuery | null>({
           geometryField: detectedGeometry.value,
           ...options,
           ...(camera === undefined ? {} : { cameraOptions: camera }),
+          ...(typeof options.displayTemplate === 'string'
+            ? { displayTemplate: readableTemplate(options.displayTemplate) }
+            : {}),
         };
       },
       set: (value) => {
-        layoutOptions.value = { ...layoutOptions.value, map: value };
+        const stored = (layoutOptions.value?.map as Record<string, unknown> | undefined)
+          ?.displayTemplate;
+        // the map writes back what it was given: the fields left out for this person stay in the preset
+        const untouched =
+          typeof stored === 'string' && value.displayTemplate === readableTemplate(stored);
+        layoutOptions.value = {
+          ...layoutOptions.value,
+          map: untouched ? { ...value, displayTemplate: stored } : value,
+        };
       },
     });
 
@@ -407,6 +429,8 @@ export default defineLayout<LayoutOptions, LayoutQuery | null>({
       fieldsInCollection,
       fieldsWithRelated,
       fieldTreeSource: fieldsStore ? fieldTreeSource : null,
+      readableField,
+      showableFile,
       primaryKeyField,
       selectedItems,
       deleteSelectedItems,

@@ -35,7 +35,7 @@ const task = (id: string, title: string, status: string, priority?: number) =>
 
 describe('TaskQueue', () => {
   it('sorts from the LOWEST priority up — in taskin, Priority is the order', () => {
-    // The regression this test guards is geohub's queue copied without
+    // The regression this test guards is another project's queue copied without
     // thinking: there it sorts descending, and here that would hand over 006
     // (700) before 010 (10) — exactly the inversion of the dependency that
     // commit f83f2a6 wrote.

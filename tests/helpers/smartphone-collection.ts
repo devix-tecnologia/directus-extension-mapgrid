@@ -1,5 +1,5 @@
 /**
- * Smartphones tracked on the map, in the shape of the GeoHub's: the positions
+ * Smartphones tracked on the map, in the shape a consumer project uses: the positions
  * point to the device, and the device carries the brand, the model and an icon.
  * It is what shows that the MapGrid reads a field one relation away — the
  * card's picture is `smartphone.icon`.

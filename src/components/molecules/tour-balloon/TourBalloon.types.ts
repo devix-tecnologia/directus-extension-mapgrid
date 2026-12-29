@@ -19,6 +19,11 @@ export interface TourBalloonProps {
   total: number;
   /** The feature's box on the page; the balloon waits for it. */
   anchor: Box | null;
+  /**
+   * The step points at nothing — a feature that is off, a place outside the
+   * screen: the balloon is drawn in the middle, with no outline.
+   */
+  centred?: boolean;
 }
 
 export interface TourBalloonEmits {

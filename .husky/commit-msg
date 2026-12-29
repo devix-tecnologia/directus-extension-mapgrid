@@ -1,0 +1,5 @@
+if [ -x node_modules/.bin/padroes ]; then
+  padroes nomes-vedados --mensagem "$1"
+else
+  npx -y @devix-tecnologia/padroes nomes-vedados --mensagem "$1"
+fi

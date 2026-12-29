@@ -30,8 +30,7 @@ const capturedAt = (departure: string, index: number): string => {
 /*
  * Five people crossing the streets of Vitória, each on a route of its own,
  * drawn for the demo over the real neighbourhoods. The coordinates reference
- * the itineraries in the mobigv project (public bus routes); they follow the
- * streets approximately, not exactly.
+ * public bus routes; they follow the streets approximately, not exactly.
  */
 export const PERSON_TRACK_ROUTES: PersonTrackRoute[] = [
   {

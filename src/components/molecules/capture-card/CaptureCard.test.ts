@@ -61,4 +61,14 @@ describe('CaptureCard', () => {
 
     expect(wrapper.emitted('close')).toHaveLength(1);
   });
+
+  it('leaves no broken frame when the photo cannot be loaded, and tries again with the next one', async () => {
+    const wrapper = card({ imageUrl: '/assets/refused' });
+
+    await wrapper.get('[data-capture-photo] img').trigger('error');
+    expect(wrapper.find('[data-capture-photo]').exists()).toBe(false);
+
+    await wrapper.setProps({ imageUrl: '/assets/another' });
+    expect(wrapper.find('[data-capture-photo] img').exists()).toBe(true);
+  });
 });

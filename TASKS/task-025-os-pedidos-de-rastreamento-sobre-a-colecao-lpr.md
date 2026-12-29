@@ -1,4 +1,4 @@
-# 🧩 Task 025 — Os pedidos do GeoHub sobre a colecao LPR
+# 🧩 Task 025 — Os pedidos de rastreamento sobre a colecao LPR
 
 - Status: done
 - Type: feat
@@ -6,8 +6,8 @@
 - Priority: 890
 
 ## Description
-O documento "Pontos de melhoria para o módulo de tracking no GeoHub"
-(`geohub/TASKS/assets/pontos-de-melhoria-tracking-geohub.pdf`) pede, para o
+Um documento de pontos de melhoria para o rastreamento, de um projeto
+consumidor, pede, para o
 painel em lista e o painel em mapa, recursos que o MapGrid em parte já atende
 quando configurado numa coleção de leitura de placas (LPR).
 
