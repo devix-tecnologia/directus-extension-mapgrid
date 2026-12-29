@@ -1183,6 +1183,29 @@ describe('MapgridLayout — the routes', () => {
   });
 });
 
+describe('MapgridLayout — fields the person cannot read', () => {
+  it('asks for no time, course or route field that Directus would refuse', async () => {
+    const fetchItems = vi.fn(async () => []);
+    const walk = mountWalk({
+      cameraTracking: 'off',
+      props: {
+        playbackTimeField: 'captured_at',
+        headingSource: 'field',
+        headingField: 'course',
+        routeField: 'plate',
+        readableField: () => false,
+        fetchItems,
+      },
+    });
+    await walk.ready();
+
+    await walk.press('next');
+    await flushPromises();
+
+    expect(fetchItems).not.toHaveBeenCalled();
+  });
+});
+
 describe('MapgridLayout — playback on the data clock', () => {
   it('waits the time between the records, sped up', async () => {
     vi.useFakeTimers();
@@ -1399,6 +1422,71 @@ describe('MapgridLayout — the capture card', () => {
     await flush();
 
     expect(walk.wrapper.find('[data-capture-card]').exists()).toBe(true);
+  });
+
+  it('opens without the lines the person cannot read, and never asks for their fields', async () => {
+    const { walk, fetchItems } = cardWalk({
+      cardRows: [
+        { template: '{{plate}}' },
+        { label: 'Speed', template: '{{speed}}' },
+        { label: 'Reader', template: '{{reader.label}}' },
+      ],
+      readableField: (path: string) => path !== 'speed' && path !== 'reader.label',
+    });
+    await walk.ready();
+
+    await walk.press('next');
+    await flush();
+
+    expect(fetchItems).toHaveBeenCalledWith([1], ['id', 'plate', 'photo']);
+    expect(walk.wrapper.get('[data-capture-title]').text()).toBe('RQP4C58');
+    expect(walk.wrapper.findAll('.capture-card__fields dt')).toHaveLength(0);
+  });
+
+  it('leaves out a composed line when one of its fields cannot be read', async () => {
+    const { walk, fetchItems } = cardWalk({
+      cardImageField: undefined,
+      cardRows: [
+        { template: '{{plate}}' },
+        { label: 'Vehicle', template: '{{brand}} {{model}}' },
+        { label: 'Speed', template: '{{speed}} km/h' },
+      ],
+      readableField: (path: string) => path !== 'model',
+    });
+    await walk.ready();
+
+    await walk.press('next');
+    await flush();
+
+    expect(fetchItems).toHaveBeenCalledWith([1], ['id', 'plate', 'speed']);
+    const labels = walk.wrapper.findAll('.capture-card__fields dt').map((label) => label.text());
+    expect(labels).toEqual(['Speed']);
+  });
+
+  it('opens without the photo when the person cannot see the file', async () => {
+    const { walk, fetchItems } = cardWalk({ showableFile: () => false });
+    await walk.ready();
+
+    await walk.press('next');
+    await flush();
+
+    expect(fetchItems).toHaveBeenCalledWith([1], ['id', 'plate']);
+    expect(walk.wrapper.get('[data-capture-title]').text()).toBe('RQP4C58');
+    expect(walk.wrapper.find('[data-capture-photo] img').exists()).toBe(false);
+  });
+
+  it('does not keep the record before when the request for this one fails', async () => {
+    const { walk, fetchItems } = cardWalk();
+    await walk.ready();
+    await walk.press('next');
+    await flush();
+    expect(walk.wrapper.get('[data-capture-title]').text()).toBe('RQP4C58');
+
+    fetchItems.mockRejectedValueOnce(new Error('network'));
+    await walk.press('next');
+    await flush();
+
+    expect(walk.wrapper.find('[data-capture-card]').exists()).toBe(false);
   });
 
   it('is not shown unless asked for', async () => {
