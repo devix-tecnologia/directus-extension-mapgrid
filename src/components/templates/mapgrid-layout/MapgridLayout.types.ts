@@ -57,6 +57,8 @@ export interface MapgridLayoutProps {
   /** The numeric course field, for `headingSource: 'field'`. */
   headingField?: string;
   /** How many visited records the trail joins; `0` turns it off. */
+  /** The field the records are joined into routes by; empty, no route is drawn. */
+  routeField?: string;
   trailLength?: number;
   /** Shows the focused record in a card over the map. */
   showCard?: boolean;

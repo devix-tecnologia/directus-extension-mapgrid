@@ -219,6 +219,7 @@ export default defineLayout<LayoutOptions, LayoutQuery | null>({
     const playbackTimeField = ownOption('playbackTimeField');
     const headingSource = ownOption('headingSource');
     const headingField = ownOption('headingField');
+    const routeField = ownOption('routeField');
     const trailLength = ownOption('trailLength');
     const showCard = ownOption('showCard');
     const cardImageField = ownOption('cardImageField');
@@ -237,6 +238,7 @@ export default defineLayout<LayoutOptions, LayoutQuery | null>({
       const chosen = [
         playbackTimeField.value,
         headingField.value,
+        routeField.value,
         cardImageField.value,
         ...((cardFields.value as string[] | undefined) ?? []),
         ...cardLines.fieldsOf((cardRows.value ?? []).map((row) => row.template)),
@@ -415,6 +417,7 @@ export default defineLayout<LayoutOptions, LayoutQuery | null>({
       playbackTimeField,
       headingSource,
       headingField,
+      routeField,
       trailLength,
       showCard,
       cardImageField,

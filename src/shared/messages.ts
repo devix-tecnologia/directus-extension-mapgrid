@@ -84,6 +84,11 @@ export const MESSAGES = {
     headingField: 'A course field of the record',
     headingComputed: 'From the record visited before',
     optionHeadingField: 'Course field (degrees from north)',
+    optionRoutes: 'Routes',
+    optionRouteField: 'Join the records by',
+    optionRouteFieldHint:
+      'Each value becomes a route on the map, in the order of the time field. Only the records on the page are joined.',
+    optionRouteFieldNoTime: 'Without a time field, the routes follow the order of the grid.',
     optionTrail: 'Trail',
     optionTrailLength: 'Visited records the trail joins (0 turns it off)',
     optionPlaybackTiming: 'Pace',
@@ -216,6 +221,11 @@ export const MESSAGES = {
     headingField: 'Um campo de rumo do registro',
     headingComputed: 'A partir do registro visitado antes',
     optionHeadingField: 'Campo de rumo (graus a partir do norte)',
+    optionRoutes: 'Rotas',
+    optionRouteField: 'Ligar os registros por',
+    optionRouteFieldHint:
+      'Cada valor vira uma rota no mapa, na ordem do campo de tempo. Só os registros da página são ligados.',
+    optionRouteFieldNoTime: 'Sem campo de tempo, as rotas seguem a ordem da grade.',
     optionTrail: 'Rastro',
     optionTrailLength: 'Registros visitados que o rastro liga (0 desliga)',
     optionPlaybackTiming: 'Ritmo',

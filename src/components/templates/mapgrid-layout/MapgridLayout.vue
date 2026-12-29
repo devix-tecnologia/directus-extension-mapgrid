@@ -15,6 +15,7 @@
         @click.capture="onPaneClick"
       >
         <component :is="map?.component" v-if="map?.component" v-bind="mapProps" />
+        <MapRoutes v-if="routeLines.length > 0" :routes="routeLines" />
         <MapTrail v-if="trailSegments.length > 0" :segments="trailSegments" />
         <CurrentMark
           v-if="currentPoint"
@@ -168,6 +169,7 @@ import { PlaybackTempo } from '../../../services/playback-tempo/index';
 import { type CardRow, RecordCard } from '../../../services/record-card/index';
 import { RecordHeading } from '../../../services/record-heading/index';
 import { RecordInstants } from '../../../services/record-instants/index';
+import { RecordRoutes } from '../../../services/record-routes/index';
 import {
   type PageEdge,
   type RecordId,
@@ -182,6 +184,8 @@ import { VisitedPath } from '../../../services/visited-path/index';
 import { MESSAGES, type MessageKey } from '../../../shared/messages';
 import CaptureCard from '../../molecules/capture-card/CaptureCard.vue';
 import CurrentMark from '../../molecules/current-mark/CurrentMark.vue';
+import type { MapRoute } from '../../molecules/map-routes/MapRoutes.types';
+import MapRoutes from '../../molecules/map-routes/MapRoutes.vue';
 import MapToolbar from '../../molecules/map-toolbar/MapToolbar.vue';
 import MapTrail from '../../molecules/map-trail/MapTrail.vue';
 import MeasureOverlay from '../../molecules/measure-overlay/MeasureOverlay.vue';
@@ -534,6 +538,64 @@ watch(
   },
   { immediate: true }
 );
+
+const recordRoutes = new RecordRoutes();
+const ROUTE_COLORS = [
+  '#0072b2',
+  '#d55e00',
+  '#009e73',
+  '#cc79a7',
+  '#8a5a00',
+  '#5b3fa8',
+  '#00838f',
+  '#b0263a',
+];
+
+/** Loaded apart from the grid's columns, as every field an option points to. */
+watch(
+  [ids, () => props.routeField],
+  () => {
+    const field = props.routeField;
+    if (!field || ids.value.length === 0) return;
+    void fieldValues
+      .load(ids.value, field)
+      .then(() => {
+        valuesVersion.value += 1;
+      })
+      .catch(() => {});
+  },
+  { immediate: true }
+);
+
+const routeLines = computed<MapRoute[]>(() => {
+  void valuesVersion.value;
+  void paneResizes.value;
+  const field = props.routeField;
+  const size = paneSize();
+  if (!field || !cameraSettled.value || !size) return [];
+
+  const time = timeField.value;
+  const stops = ids.value.map((id) => ({
+    id,
+    joinedBy: fieldValues.peek(id, field),
+    instant: time ? instants.instantOf(id, time) : null,
+  }));
+  return recordRoutes
+    .routes(stops)
+    .map((route) => {
+      const points = route.ids.map((id) => {
+        const coordinate = currentPointer.value?.coordinateOf(itemFor(id)) ?? null;
+        return coordinate ? project(coordinate) : null;
+      });
+      return {
+        key: route.key,
+        color: ROUTE_COLORS[recordRoutes.colorSlot(route.key, ROUTE_COLORS.length)] as string,
+        current: currentId.value !== null && route.ids.includes(currentId.value),
+        legs: trailPath.segments(points, size).map((segment) => segment.points),
+      };
+    })
+    .filter((route) => route.legs.length > 0);
+});
 
 /**
  * The wait before the next record. With the data's clock it is the time
