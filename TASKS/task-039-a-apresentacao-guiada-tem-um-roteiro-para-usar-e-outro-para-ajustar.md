@@ -1,6 +1,6 @@
 # 🧩 Task 039 — A apresentação guiada tem um roteiro para usar e outro para ajustar
 
-- Status: in-progress
+- Status: done
 - Type: feat
 - Assignee: Sidarta Veloso
 
@@ -18,16 +18,16 @@ nas opções de layout.
 
 <!-- [x] feito · [ ] em aberto · [ ] ... — adiado: <razão> para o que se decidiu não fazer -->
 
-- [ ] Avaliar o `GuidedTour` do Storytype: usar o componente ou trazer as ideias
-- [ ] Roteiro "Usar": o atual, revisto
-- [ ] Roteiro "Ajustar": onde ficam as opções de layout, o cartão e o campo da foto, coluna
+- [x] Avaliar o `GuidedTour` do Storytype: usar o componente ou trazer as ideias
+- [x] Roteiro "Usar": o atual, revisto
+- [x] Roteiro "Ajustar": onde ficam as opções de layout, o cartão e o campo da foto, coluna
       pelo +, linhas do cartão, rastro e rotas, mapa base, proporção e salvar como marcador
-- [ ] Recurso desligado deixa de ser pulado em silêncio: um passo diz o que ele faz e onde ligar;
+- [x] Recurso desligado deixa de ser pulado em silêncio: um passo diz o que ele faz e onde ligar;
       sem permissão de leitura, diz isso sem citar o nome do campo
-- [ ] Os textos não citam campo que a coleção não tem
-- [ ] O ? deixa escolher entre os dois roteiros; a primeira visita abre só o "Usar"
-- [ ] Teste que falha quando a tela muda e um alvo do roteiro some
-- [ ] Textos em en-US e pt-BR, stories, testes de unidade e e2e, README
+- [x] Os textos não citam campo que a coleção não tem
+- [x] O ? deixa escolher entre os dois roteiros; a primeira visita abre só o "Usar"
+- [x] Teste que falha quando a tela muda e um alvo do roteiro some
+- [x] Textos em en-US e pt-BR, stories, testes de unidade e e2e, README
 
 ## Notes
 
@@ -36,3 +36,44 @@ nas opções de layout.
   também depois."
 - Referência apontada: `GuidedTour` do Storytype
   (`storytype/packages/components/src/components/organisms/guided-tour`).
+
+## Decisões
+
+- **Storytype: as ideias, não o componente.** O `GuidedTour` de lá depende do Quasar, navega
+  entre telas e pesa no pacote; a extensão roda dentro do Directus, numa tela só, e o balão já
+  usa os componentes do app. Vieram dele: roteiro por tipo de pessoa, alvo com alternativas
+  (`anchors`, na ordem), passo sem alvo no centro da tela e a conferência de alvos ausentes
+  (`OnboardingTour.missing`).
+- **Cada passo diz o que fazer quando o alvo falta** (`whenMissing`): `explain` mostra o balão no
+  centro, com o que o recurso faz e onde se liga; `skip` fica para o que não tem o que explicar
+  (sentido, mapa base, alça).
+- **O roteiro "Ajustar" aparece para quem tem a barra lateral do app** (`#sidebar`), que é onde o
+  Directus põe as opções de layout. Não abrimos a barra pelo roteiro: o passo aponta para ela e,
+  se estiver fechada, diz como abrir.
+- **Os balões citam os rótulos reais das opções** (passados como parâmetros das mensagens), para
+  que o texto mande a pessoa para o nome que está na tela, nos dois idiomas.
+- **Falta de leitura**: quando a foto ou uma linha do cartão ficou de fora por permissão (task
+  038), o passo do cartão acrescenta uma frase dizendo isso, sem nome de campo.
+- **O roteiro espera os registros chegarem** antes de pôr um em foco: pedido com a página ainda
+  carregando, ele abria sem cartão. Apareceu no e2e, não em uso.
+
+## Verificação
+
+- Unidade: 551 + 4 passam; lint e typecheck limpos; build e `build-storybook` passam.
+- e2e no Directus 11.15.4 com PostGIS, com o pacote do `pnpm pack`: `mapgrid-tour` 7 de 7
+  (os dois roteiros, o cartão desligado explicado, e "todo passo ainda tem para onde apontar"
+  nos dois roteiros); `mapgrid-card-permissions` 3 de 3.
+- `check:stories`: 33 de 34 entradas sem mensagem no console; a restante é um 404 de recurso na
+  página de docs do `DeleteAction`, que esta task não tocou. Não comparado com a develop.
+- Não verificado: a suíte e2e inteira; Directus 10 (sem `#sidebar`, o "Ajustar" não é oferecido,
+  por desenho, mas não foi aberto lá); o texto do rótulo "Opções de Layout" é nosso
+  (`tourLayoutOptions`), não lido do Directus, e pode divergir noutro idioma do app.
+
+## Capturas
+
+- `assets/task-039-escolha-do-roteiro.jpg`, `assets/task-039-roteiro-usar.jpg`,
+  `assets/task-039-roteiro-ajustar-opcoes.jpg`, `assets/task-039-roteiro-ajustar-foto.jpg`
+- `assets/task-039-perfil-restrito-roteiro-card.jpg`
+- Da task 038, com os dois usuários: `assets/task-038-administrador.jpg`,
+  `assets/task-038-perfil-restrito.jpg`
+
