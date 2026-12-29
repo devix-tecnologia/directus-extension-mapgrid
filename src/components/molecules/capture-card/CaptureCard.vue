@@ -16,7 +16,7 @@
 
     <div class="capture-card__body">
       <button
-        v-if="props.imageUrl"
+        v-if="props.imageUrl && !photoFailed"
         type="button"
         class="capture-card__photo"
         data-capture-photo
@@ -24,7 +24,7 @@
         :aria-label="t('cardEnlarge')"
         @click="enlarged = true"
       >
-        <img :src="props.imageUrl" :alt="props.title" />
+        <img :src="props.imageUrl" :alt="props.title" @error="photoFailed = true" />
         <v-icon class="capture-card__zoom" name="zoom_in" small />
       </button>
 
@@ -76,11 +76,14 @@ const emit = defineEmits<CaptureCardEmits>();
 const { t } = useI18n({ useScope: 'local', messages: MESSAGES });
 
 const enlarged = ref(false);
+/** A photo Directus refuses, or that is gone, leaves no broken frame behind. */
+const photoFailed = ref(false);
 
 watch(
   () => props.imageUrl,
   () => {
     enlarged.value = false;
+    photoFailed.value = false;
   }
 );
 

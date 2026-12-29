@@ -1440,7 +1440,8 @@ describe('MapgridLayout — the capture card', () => {
 
     expect(fetchItems).toHaveBeenCalledWith([1], ['id', 'plate', 'photo']);
     expect(walk.wrapper.get('[data-capture-title]').text()).toBe('RQP4C58');
-    expect(walk.wrapper.findAll('.capture-card__fields dt')).toHaveLength(0);
+    const labels = walk.wrapper.findAll('.capture-card__fields dt').map((label) => label.text());
+    expect(labels).toEqual(['Coordinates']);
   });
 
   it('leaves out a composed line when one of its fields cannot be read', async () => {
@@ -1460,7 +1461,7 @@ describe('MapgridLayout — the capture card', () => {
 
     expect(fetchItems).toHaveBeenCalledWith([1], ['id', 'plate', 'speed']);
     const labels = walk.wrapper.findAll('.capture-card__fields dt').map((label) => label.text());
-    expect(labels).toEqual(['Speed']);
+    expect(labels).toEqual(['Speed', 'Coordinates']);
   });
 
   it('opens without the photo when the person cannot see the file', async () => {

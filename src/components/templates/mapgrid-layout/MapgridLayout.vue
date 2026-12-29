@@ -369,11 +369,23 @@ const currentPoint = computed<ScreenPoint | null>(() => {
   return currentPointer.value?.screenPointOf(item) ?? null;
 });
 
+/** Directus refuses a whole request for one forbidden field: what the person cannot read is never asked for. */
+const readable = (path: string | null | undefined): string | null =>
+  path && (props.readableField?.(path) ?? true) ? path : null;
+
+const headingField = computed(() => readable(props.headingField));
+const routeField = computed(() => readable(props.routeField));
+const cardImageField = computed(() =>
+  props.cardImageField && (props.showableFile?.(props.cardImageField) ?? true)
+    ? readable(props.cardImageField)
+    : null
+);
+
 const heading = new RecordHeading();
 const headingSource = computed(() => heading.sourceFrom(props.headingSource));
 
 const loadHeadingOf = (id: RecordId): void => {
-  const field = props.headingField;
+  const field = headingField.value;
   if (headingSource.value !== 'field' || !field) return;
   void fieldValues
     .load([id], field)
@@ -405,8 +417,8 @@ const currentHeading = computed<{ screen: number | null; geographic: number | nu
     };
   }
 
-  if (headingSource.value === 'field' && props.headingField) {
-    const geographic = heading.fromField(fieldValues.peek(id, props.headingField));
+  if (headingSource.value === 'field' && headingField.value) {
+    const geographic = heading.fromField(fieldValues.peek(id, headingField.value));
     const bearing = currentPointer.value?.bearing() ?? null;
     if (geographic === null || bearing === null) return NO_HEADING;
     return { screen: heading.onScreen(geographic, bearing), geographic };
@@ -519,7 +531,7 @@ const playbackSpeed = computed(() => tempo.speedFrom(props.playbackSpeed));
 /** The chosen field, or the sort's date — offered, never written to the preset. */
 const timeField = computed<string | null>(
   () =>
-    props.playbackTimeField ||
+    readable(props.playbackTimeField) ||
     instants.suggestedField(props.sort, props.fieldsInCollection ?? []) ||
     null
 );
@@ -553,9 +565,9 @@ const ROUTE_COLORS = [
 
 /** Loaded apart from the grid's columns, as every field an option points to. */
 watch(
-  [ids, () => props.routeField],
+  [ids, routeField],
   () => {
-    const field = props.routeField;
+    const field = routeField.value;
     if (!field || ids.value.length === 0) return;
     void fieldValues
       .load(ids.value, field)
@@ -570,7 +582,7 @@ watch(
 const routeLines = computed<MapRoute[]>(() => {
   void valuesVersion.value;
   void paneResizes.value;
-  const field = props.routeField;
+  const field = routeField.value;
   const size = paneSize();
   if (!field || !cameraSettled.value || !size) return [];
 
@@ -836,7 +848,8 @@ const cardLineOptions = computed(() => {
     .filter((option) => {
       const single = SINGLE_FIELD.exec(option.template)?.[1];
       return !single || (single !== props.cardImageField && single !== geometry);
-    });
+    })
+    .filter((option) => cardLines.fieldsOf([option.template]).every((path) => readable(path)));
 });
 
 const cardFieldList = computed<string[]>(() =>
@@ -844,7 +857,7 @@ const cardFieldList = computed<string[]>(() =>
 );
 
 watch(
-  [currentId, () => props.showCard, cardFieldList, () => props.cardImageField, cardCollapsed],
+  [currentId, () => props.showCard, cardFieldList, cardImageField, cardCollapsed],
   () => {
     const request = ++cardRequest;
     const id = currentId.value;
@@ -854,13 +867,15 @@ watch(
       return;
     }
     const fields = [primaryKey(), ...cardFieldList.value];
-    if (props.cardImageField) fields.push(props.cardImageField);
+    if (cardImageField.value) fields.push(cardImageField.value);
 
     void (props.fetchItems?.([id], fields) ?? Promise.resolve([]))
       .then(([item]) => {
         if (request === cardRequest) cardItem.value = item ?? null;
       })
-      .catch(() => {});
+      .catch(() => {
+        if (request === cardRequest) cardItem.value = null;
+      });
   },
   { immediate: true }
 );
@@ -892,8 +907,8 @@ const card = computed<{
   });
   const [first, ...rows] = lines;
   const coordinate = currentPointer.value?.coordinateOf(itemFor(id)) ?? null;
-  const imageId = props.cardImageField
-    ? imageIdOf(fieldPath.firstAt(item, props.cardImageField))
+  const imageId = cardImageField.value
+    ? imageIdOf(fieldPath.firstAt(item, cardImageField.value))
     : null;
   return {
     title: (first?.template ? plainText(first.template, item) : first?.value) || String(id),
