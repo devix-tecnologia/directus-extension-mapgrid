@@ -90,6 +90,43 @@ describe('RecordCard — fields of a related record', () => {
   });
 });
 
+describe('RecordCard — the prefix and suffix of the formatted value display', () => {
+  const formatted = (display_options: Record<string, unknown>): CardField[] => [
+    {
+      field: 'speed',
+      name: 'Speed',
+      type: 'integer',
+      meta: { display: 'formatted-value', display_options },
+    },
+  ];
+
+  it('writes them around the value, as the grid shows it', () => {
+    const [speed] = card.rows({ speed: 43 }, ['speed'], formatted({ suffix: 'km/h' }), 'pt-BR');
+    const [cost] = card.rows({ speed: 1234 }, ['speed'], formatted({ prefix: 'R$ ' }), 'pt-BR');
+
+    expect(speed?.value).toBe('43km/h');
+    expect(cost?.value).toBe('R$ 1.234');
+  });
+
+  it('leaves an empty value bare', () => {
+    const [row] = card.rows({ speed: null }, ['speed'], formatted({ suffix: '%' }), 'pt-BR');
+
+    expect(row?.value).toBe(EMPTY_VALUE);
+  });
+
+  it('belongs to that display only', () => {
+    const schema: CardField[] = [
+      {
+        field: 'speed',
+        type: 'integer',
+        meta: { display: 'raw', display_options: { suffix: '%' } },
+      },
+    ];
+
+    expect(card.rows({ speed: 88 }, ['speed'], schema, 'pt-BR')[0]?.value).toBe('88');
+  });
+});
+
 describe('RecordCard — the coordinates', () => {
   it('reads latitude first, with five decimals', () => {
     expect(card.coordinates([-40.3121, -20.3152], 'en-US')).toBe('-20.31520, -40.31210');
