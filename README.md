@@ -50,9 +50,12 @@ A Layout-type extension for Directus that displays a collection in map and grid 
   a click near a record snaps to it
 - **Reset view**: re-fit the map to the current result set at any time
 - **Bulk actions**: select rows and edit or delete them all at once from the header
-- **Guided tour**: a balloon per feature — map, grid, filters, navigation, playback, tracking,
-  direction, card, timeline, measuring and reset — from the **?** of the toolbar, or by itself on
-  the first visit of each browser
+- **Guided tour**, in two scripts, from the **?** of the toolbar. *How to use it* has a balloon per
+  feature — map, grid, filters, navigation, playback, tracking, direction, card, timeline,
+  measuring and reset — and opens by itself on the first visit of each browser. *How to set it up*
+  says where each thing is in the layout options: the card and its photo, columns, time field,
+  trail and routes, basemap, the map/grid share and saving as a bookmark. A feature that is off is
+  not skipped: its balloon says what it does and where it is turned on
 - **Room for the map**: on Directus 10, the right sidebar starts collapsed the first time a browser
   opens the collection; opened again, it stays as you left it. Directus 11 keeps its own choice
 - **Map and grid, resizable**: drag the handle between them to share the height (or use ↑ ↓ on
@@ -103,7 +106,7 @@ The controls sit on the map, in the MapGrid's own toolbar:
 | GPS | Cycles the camera tracking: free → follow → keep centred |
 | 📏 Measure | Turns the ruler on: clicks on the map mark points, and **Esc** turns it off |
 | ⛶ Reset | Fits the map to the whole query again |
-| ? Tour | Opens the guided tour; **←** and **→** walk it, **Esc** closes it |
+| ? Tour | Opens the guided tour, asking which of the two when the layout options are at hand; **←** and **→** walk it, **Esc** closes it |
 
 The same steps answer to the keyboard while the layout has the focus: **Home** and **End** for the
 ends of the query, **←** and **→** for one record, and **Space** for play/stop. Every Directus
@@ -363,9 +366,12 @@ Extensão de layout para o Directus que exibe uma coleção simultaneamente em *
   clique perto de um registro vai até ele
 - **Reenquadrar**: reajustar o mapa ao resultado atual a qualquer momento
 - **Ações em lote**: selecionar linhas e editá-las ou excluí-las de uma vez pelo cabeçalho
-- **Apresentação guiada**: um balão por recurso — mapa, grade, filtros, navegação, reprodução,
-  acompanhamento, sentido, card, linha do tempo, medição e reenquadrar — pelo **?** da barra, ou
-  sozinha na primeira visita de cada navegador
+- **Apresentação guiada**, em dois roteiros, pelo **?** da barra. *Como usar* tem um balão por
+  recurso — mapa, grade, filtros, navegação, reprodução, acompanhamento, sentido, card, linha do
+  tempo, medição e reenquadrar — e abre sozinho na primeira visita de cada navegador. *Como
+  ajustar* diz onde cada coisa fica nas opções de layout: o card e a foto, colunas, campo de
+  tempo, rastro e rotas, mapa base, a proporção entre mapa e grade e salvar como marcador. Recurso
+  desligado não é pulado: o balão diz o que ele faz e onde se liga
 - **Espaço para o mapa**: no Directus 10, a barra lateral direita começa recolhida na primeira vez
   que o navegador abre a coleção; reaberta, fica como você deixou. O Directus 11 mantém a escolha dele
 - **Mapa e grade redimensionáveis**: arraste a divisória entre eles para dividir a altura (ou use
@@ -417,7 +423,7 @@ Os controles ficam sobre o mapa, na barra do próprio MapGrid:
 | GPS | Cicla o acompanhamento da câmera: livre → seguir → centralizar |
 | 📏 Medir | Liga a régua: cliques no mapa marcam pontos, e **Esc** desliga |
 | ⛶ Reenquadrar | Ajusta o mapa de novo à consulta inteira |
-| ? Apresentação | Abre a apresentação guiada; **←** e **→** percorrem, **Esc** fecha |
+| ? Apresentação | Abre a apresentação guiada, perguntando qual das duas quando as opções de layout estão à mão; **←** e **→** percorrem, **Esc** fecha |
 
 Os mesmos passos atendem ao teclado enquanto o layout está em foco: **Home** e **End** para as
 pontas da consulta, **←** e **→** para um registro, e **Espaço** para play/stop. Todo atalho do
