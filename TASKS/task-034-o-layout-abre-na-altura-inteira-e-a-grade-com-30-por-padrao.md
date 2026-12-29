@@ -52,11 +52,18 @@ grade com uns 30% da altura e mapa com o resto.
   7 falham com o build de antes e 7 passam com o de depois; no 11.17.4, só o da proporção
   falhava antes, e os 7 passam depois. `mapgrid-layout.spec.ts` passa no 11.17.4 com o build
   de depois. O canvas do mapa acompanha o painel (61+641 nos dois).
+- Capturas em `TASKS/assets`, Directus 11.15.4, janela de 1600 × 1050:
+  `task-034-marcador-sem-registros-antes.jpg` (build de `develop`, Directus do npm com SQLite,
+  janela de 1280 × 720), `task-034-marcador-sem-registros-depois.jpg` e
+  `task-034-grade-com-30-por-cento-depois.jpg` (na `note-rf17`, coleção de leituras de placa:
+  layout com 990 px a partir do topo 60, grade com 289).
+- Prova em 28/12/2026 na `note-rf17` (máquina do Rafael), stack do repositório com
+  `directus/directus:11.15.4` e PostGIS: `mapgrid-height.spec.ts` (7), `mapgrid-split.spec.ts`
+  (2, com o duplo clique voltando para 0,7) e `mapgrid-layout.spec.ts` passam. Na primeira
+  rodada um teste de ordenação e um da grade vazia falharam por tempo, com a conexão
+  retransmitida, e passaram ao repetir.
 - A branch local `fix/task-033-card-e-altura`, ainda fora de `develop`, troca o CSS de reserva
   de `.mapgrid-layout` por `block-size: 100%`, sem margem nem moldura. Ela não remove este
   defeito, porque a altura em linha do `fitHeight` vence o CSS. As duas se juntam sem conflito
   (`git merge-tree` limpo).
-- Não verificado: a stack Docker do repositório (PostGIS) não respondeu nesta máquina, com a VM
-  do Docker saturada. Ficaram sem rodar a suíte e2e completa e, dela, o
-  `mapgrid-split.spec.ts`, que usa a coleção LPR com geometria nativa e teve o valor esperado do
-  duplo clique trocado para 0,7. O Geohub com a versão nova também não foi conferido.
+- Não verificado: a suíte e2e completa (rodaram 4 specs dos 20) e o Geohub com a versão nova.
