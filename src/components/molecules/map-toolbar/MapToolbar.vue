@@ -111,7 +111,35 @@
       <v-icon name="zoom_out_map" small />
     </v-button>
 
+    <v-menu v-if="tourScripts.length > 1" placement="bottom-end" show-arrow>
+      <template #activator="{ toggle }">
+        <v-button
+          v-tooltip="t('tourStart')"
+          class="map-toolbar__button"
+          data-control="tour"
+          icon
+          rounded
+          small
+          secondary
+          @click="toggle"
+        >
+          <v-icon name="help_outline" small />
+        </v-button>
+      </template>
+      <v-list>
+        <v-list-item
+          v-for="script in tourScripts"
+          :key="script"
+          clickable
+          :data-tour-script="script"
+          @click="emit('tour', script)"
+        >
+          {{ t(TOUR_SCRIPT_LABEL[script]) }}
+        </v-list-item>
+      </v-list>
+    </v-menu>
     <v-button
+      v-else
       v-tooltip="t('tourStart')"
       class="map-toolbar__button"
       data-control="tour"
@@ -119,7 +147,7 @@
       rounded
       small
       secondary
-      @click="emit('tour')"
+      @click="emit('tour', tourScripts[0] ?? 'use')"
     >
       <v-icon name="help_outline" small />
     </v-button>
@@ -131,6 +159,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { type CameraTracking, CameraTrackingPolicy } from '../../../services/camera-tracking/index';
 import type { NavigationAction } from '../../../services/keyboard-navigation/index';
+import type { TourScriptId } from '../../../services/onboarding-tour/index';
 import { MESSAGES } from '../../../shared/messages';
 import type { MapToolbarEmits, MapToolbarProps } from './MapToolbar.types';
 
@@ -155,6 +184,13 @@ const TRACKING_LABEL: Record<CameraTracking, 'trackingOff' | 'trackingFollow' | 
   };
 
 const tracking = computed<CameraTracking>(() => policy.from(props.tracking));
+
+const TOUR_SCRIPT_LABEL: Record<TourScriptId, 'tourScriptUse' | 'tourScriptAdjust'> = {
+  use: 'tourScriptUse',
+  adjust: 'tourScriptAdjust',
+};
+
+const tourScripts = computed<readonly TourScriptId[]>(() => props.tourScripts ?? ['use']);
 
 /** The keyboard help, by control — the keys themselves live in `KeyboardNavigation`. */
 const SHORTCUT_LABEL: Record<NavigationAction, string> = {

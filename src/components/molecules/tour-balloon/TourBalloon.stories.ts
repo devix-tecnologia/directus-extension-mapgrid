@@ -41,3 +41,21 @@ export const LastStep: Story = {
     expect(document.querySelector('[data-tour-next]')?.textContent?.trim()).toBe('Done');
   },
 };
+
+export const FeatureTurnedOff: Story = {
+  args: {
+    ...mockData.props,
+    stepId: 'card',
+    title: 'The capture card',
+    body: 'This layout can show the focused record in a card, with its photo and fields. It is off here: whoever sets the layout up turns it on in Layout Options › Capture card.',
+    anchor: null,
+    centred: true,
+    onNext: fn(),
+    onPrevious: fn(),
+    onClose: fn(),
+  },
+  play: async () => {
+    expect(document.querySelector('[data-tour-centred]')).toBeTruthy();
+    expect(document.querySelector('[data-tour-spotlight]')).toBeNull();
+  },
+};

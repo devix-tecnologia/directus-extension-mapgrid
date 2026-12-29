@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { OnboardingTour, TOUR_STEPS } from './onboarding-tour';
+import { OnboardingTour, TOUR_SCRIPTS, TOUR_STEPS } from './onboarding-tour';
 import type { TourStep, TourStepId } from './onboarding-tour.types';
 
 const STEPS: TourStep[] = (['map', 'grid', 'card', 'measure'] as TourStepId[]).map((id) => ({
   id,
-  anchor: `#${id}`,
+  anchors: [`#${id}`],
   scope: 'layout',
+  whenMissing: 'skip',
 }));
 
 const everything = (): boolean => true;
@@ -84,11 +85,71 @@ describe('OnboardingTour — stopping', () => {
   });
 });
 
-describe('OnboardingTour — the MapGrid steps', () => {
-  it('presents every feature once, each with an anchor', () => {
-    const ids = TOUR_STEPS.map((step) => step.id);
+describe('OnboardingTour — a feature that is off', () => {
+  const EXPLAINING: TourStep[] = STEPS.map((step) =>
+    step.id === 'card' ? { ...step, whenMissing: 'explain' } : step
+  );
 
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(TOUR_STEPS.every((step) => step.anchor.length > 0)).toBe(true);
+  it('keeps the step, to explain it, and counts it', () => {
+    const tour = new OnboardingTour(EXPLAINING);
+    const onScreen = without('card');
+    tour.start(onScreen);
+    tour.next(onScreen);
+
+    expect(tour.next(onScreen)).toMatchObject({
+      step: { id: 'card' },
+      number: 3,
+      total: 4,
+      explained: true,
+    });
+  });
+
+  it('points at the feature, and explains nothing, when it is on screen', () => {
+    const tour = new OnboardingTour(EXPLAINING);
+    tour.start(everything);
+    tour.next(everything);
+
+    expect(tour.next(everything)).toMatchObject({ step: { id: 'card' }, explained: false });
+  });
+
+  it('shows in the middle, without explaining, a step that points at nothing', () => {
+    const tour = new OnboardingTour([
+      { id: 'options', anchors: [], scope: 'page', whenMissing: 'skip' },
+    ]);
+
+    expect(tour.start(() => false)).toMatchObject({ number: 1, total: 1, explained: false });
+  });
+});
+
+describe('OnboardingTour — a tour left behind by the screen', () => {
+  it('names the steps whose element is not there', () => {
+    const tour = new OnboardingTour(STEPS);
+
+    expect(tour.missing(without('card', 'measure')).map((step) => step.id)).toEqual([
+      'card',
+      'measure',
+    ]);
+    expect(tour.missing(everything)).toEqual([]);
+  });
+});
+
+describe('OnboardingTour — the MapGrid scripts', () => {
+  it('presents every feature once in each script', () => {
+    for (const steps of Object.values(TOUR_SCRIPTS)) {
+      const ids = steps.map((step) => step.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+
+  it('opens by itself with the script of whoever uses the layout', () => {
+    expect(TOUR_STEPS).toBe(TOUR_SCRIPTS.use);
+  });
+
+  it('never skips in silence what the layout options turn on', () => {
+    const turnedOn = [...TOUR_SCRIPTS.use, ...TOUR_SCRIPTS.adjust].filter((step) =>
+      ['card', 'timeline', 'cardSetup', 'photo', 'clock', 'paths'].includes(step.id)
+    );
+
+    expect(turnedOn.every((step) => step.whenMissing === 'explain')).toBe(true);
   });
 });

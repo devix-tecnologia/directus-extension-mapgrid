@@ -33,3 +33,21 @@ describe('MESSAGES — pt-BR has to keep up with en-US', () => {
     }
   });
 });
+
+describe('the tour texts', () => {
+  const tourTexts = (locale: keyof typeof MESSAGES): string =>
+    Object.entries(MESSAGES[locale])
+      .filter(([key]) => key.startsWith('tour'))
+      .map(([, text]) => text)
+      .join(' ')
+      .toLowerCase();
+
+  it('name no field a collection may not have', () => {
+    for (const field of ['municipality', 'neighbourhood', 'address', 'status']) {
+      expect(tourTexts('en-US')).not.toContain(field);
+    }
+    for (const field of ['município', 'bairro', 'endereço', 'status']) {
+      expect(tourTexts('pt-BR')).not.toContain(field);
+    }
+  });
+});

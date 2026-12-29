@@ -62,4 +62,18 @@ describe('TourBalloon', () => {
     expect(find('[data-tour-balloon]')).toBeNull();
     expect(find('[data-tour-spotlight]')).toBeNull();
   });
+
+  it('goes to the middle, with no outline, when the step points at nothing', () => {
+    mount(TourBalloon, {
+      props: { ...generateMockData().props, anchor: null, centred: true },
+      global: { components: directusComponentStubs },
+      attachTo: document.body,
+    });
+
+    const balloon = document.querySelector('[data-tour-balloon]');
+    expect(balloon?.hasAttribute('data-tour-centred')).toBe(true);
+    expect(document.querySelector('[data-tour-spotlight]')).toBeNull();
+    expect(document.querySelector('[data-tour-backdrop]')).not.toBeNull();
+    expect(balloon?.querySelector('.tour-balloon__arrow')).toBeNull();
+  });
 });

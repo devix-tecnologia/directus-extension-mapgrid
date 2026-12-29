@@ -1564,6 +1564,103 @@ describe('MapgridLayout — measuring', () => {
 const tourStep = (): string | null =>
   document.querySelector('[data-tour-balloon]')?.getAttribute('data-tour-step') ?? null;
 
+describe('MapgridLayout — the tour and what is turned off', () => {
+  const stepsOf = async (walk: ReturnType<typeof mountWalk>): Promise<string[]> => {
+    const steps: string[] = [];
+    for (let guard = 0; guard < 20 && tourStep() !== null; guard += 1) {
+      steps.push(tourStep() as string);
+      walk.wrapper.findComponent({ name: 'TourBalloon' }).vm.$emit('next');
+      await flush();
+    }
+    return steps;
+  };
+  const balloonText = (): string =>
+    document.querySelector('[data-tour-balloon] .tour-balloon__body')?.textContent ?? '';
+  const centred = (): boolean =>
+    document.querySelector('[data-tour-balloon]')?.hasAttribute('data-tour-centred') === true;
+
+  afterEach(() => {
+    document.getElementById('sidebar')?.remove();
+  });
+
+  it('tells of the card that is off, in the middle of the screen, and where it is turned on', async () => {
+    const walk = mountWalk({ cameraTracking: 'off' });
+    await walk.ready();
+    await walk.press('tour');
+    await flush();
+
+    while (tourStep() !== 'card' && tourStep() !== null) {
+      walk.wrapper.findComponent({ name: 'TourBalloon' }).vm.$emit('next');
+      await flush();
+    }
+
+    expect(tourStep()).toBe('card');
+    expect(centred()).toBe(true);
+    expect(balloonText()).toContain('Layout Options › Capture card');
+    walk.wrapper.unmount();
+  });
+
+  it('offers only the tour of whoever uses the layout where there are no layout options', async () => {
+    const walk = mountWalk({ cameraTracking: 'off' });
+    await walk.ready();
+
+    expect(walk.wrapper.findComponent({ name: 'MapToolbar' }).props('tourScripts')).toEqual([
+      'use',
+    ]);
+    walk.wrapper.unmount();
+  });
+
+  it('offers the tour of the layout options where the app has them, and walks it', async () => {
+    const sidebar = document.createElement('aside');
+    sidebar.id = 'sidebar';
+    document.body.append(sidebar);
+    const walk = mountWalk({ cameraTracking: 'off' });
+    await walk.ready();
+    const toolbar = walk.wrapper.findComponent({ name: 'MapToolbar' });
+    expect(toolbar.props('tourScripts')).toEqual(['use', 'adjust']);
+
+    toolbar.vm.$emit('tour', 'adjust');
+    await flush();
+    await flush();
+
+    expect(await stepsOf(walk)).toEqual([
+      'options',
+      'columns',
+      'cardSetup',
+      'photo',
+      'clock',
+      'paths',
+      'basemap',
+      'split',
+      'bookmark',
+    ]);
+    walk.wrapper.unmount();
+  });
+
+  it('says a part of the card is left out for this person, without naming the field', async () => {
+    const walk = mountWalk({
+      cameraTracking: 'off',
+      props: {
+        showCard: true,
+        cardRows: [{ template: '{{plate}}' }, { label: 'Speed', template: '{{speed}}' }],
+        readableField: (path: string) => path !== 'speed',
+        fetchItems: async () => [{ id: 2, plate: 'RQP4C58' }],
+      },
+    });
+    await walk.ready();
+    await walk.press('tour');
+    await flush();
+    while (tourStep() !== 'card' && tourStep() !== null) {
+      walk.wrapper.findComponent({ name: 'TourBalloon' }).vm.$emit('next');
+      await flush();
+    }
+
+    expect(balloonText()).toContain('your profile cannot read those fields');
+    expect(balloonText()).not.toContain('speed');
+    walk.wrapper.unmount();
+  });
+});
+
 describe('MapgridLayout — the tour', () => {
   it('starts at the map and walks the features that are on screen', async () => {
     const walk = mountWalk({ cameraTracking: 'off' });

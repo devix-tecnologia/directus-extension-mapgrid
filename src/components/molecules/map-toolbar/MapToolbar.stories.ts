@@ -44,6 +44,7 @@ const spies = {
   onStop: fn(),
   onReset: fn(),
   'onUpdate:tracking': fn(),
+  onTour: fn(),
 };
 
 const clearSpies = (): void => {
@@ -125,5 +126,19 @@ export const KeepingTheRecordCentred: Story = {
     await userEvent.click(control(canvasElement, 'tracking'));
 
     expect(spies['onUpdate:tracking']).toHaveBeenCalledWith('off');
+  },
+};
+
+export const TwoTours: Story = {
+  args: { ...mockData.props, ...spies, tourScripts: ['use', 'adjust'] },
+  play: async ({ canvasElement }) => {
+    clearSpies();
+
+    await userEvent.click(control(canvasElement, 'tour'));
+    const adjust = canvasElement.ownerDocument.querySelector('[data-tour-script="adjust"]');
+    expect(adjust).toBeTruthy();
+    await userEvent.click(adjust as HTMLElement);
+
+    expect(spies.onTour).toHaveBeenCalledWith('adjust');
   },
 };
