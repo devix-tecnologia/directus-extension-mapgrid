@@ -107,7 +107,7 @@ menu de contexto com ordem crescente, ordem decrescente e ocultar campo.
 
 ### Como o par foi gerado
 
-Pela convenção do `geohub/scripts/captura-de-tela`: as duas imagens ficam em
+Pela convenção já usada noutro projeto: as duas imagens ficam em
 `TASKS/assets/`, com o momento no **nome** e não em subpasta, para que o par
 apareça lado a lado ao abrir a pasta. A nomeação veio para cá em
 `scripts/captura-de-tela/`, com seus testes.

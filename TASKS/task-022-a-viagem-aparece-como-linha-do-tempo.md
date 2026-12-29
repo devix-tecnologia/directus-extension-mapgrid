@@ -14,8 +14,8 @@ mostra **onde no tempo** a reprodução está: uma barra sob o mapa com início,
 fim e a posição do registro atual, onde dá para arrastar e pular para qualquer
 momento do trajeto.
 
-A referência é o `ItinerarioCard` do `ceturb/mobi-gv`
-(`src/components/moleculas/ItinerarioCard/`), que o Sidarta mandou conhecer: ele
+A referência é o cartão de itinerário de outro sistema, que o Sidarta mandou
+conhecer: ele
 achata o itinerário numa linha do tempo horizontal com marcador móvel. O eixo
 dele é **tempo**, não distância — e é o que faz sentido aqui também.
 
@@ -39,11 +39,11 @@ dele é **tempo**, não distância — e é o que faz sentido aqui também.
 
 ## Notes
 
-### O que vale copiar do ItinerarioCard, e por quê
+### O que vale copiar do cartão de itinerário, e por quê
 Duas decisões deles vêm de defeito corrigido, e estão anotadas no próprio código:
 
-- **O marcador nunca anda para trás.** `useViagemSlider.ts` guarda
-  `Math.max(posicaoMaxima, nova)`. Lá é porque a previsão de chegada piora e o
+- **O marcador nunca anda para trás.** Lá se guarda o máximo entre a posição
+  já alcançada e a nova. Lá é porque a previsão de chegada piora e o
   ônibus "voltaria" na tela. Aqui o análogo é dado chegando fora de ordem — e a
   regra é a mesma: a barra de progresso de uma viagem que anda para trás parece
   defeito, mesmo quando o dado está certo.
@@ -54,11 +54,11 @@ Duas decisões deles vêm de defeito corrigido, e estão anotadas no próprio c�
   disso causou.
 
 ### O que não copiar
-A estrutura de pastas e a nomenclatura em português do `mobi-gv`. Aqui é classe
+A estrutura de pastas e a nomenclatura em português desse outro sistema. Aqui é classe
 + interface `I<Nome>`, uma pasta por classe, tudo em inglês (`CLAUDE.md`).
 
-E o `ItinerarioCard` **não conversa com o mapa** lá — são irmãos independentes, e
-no `PrevisaoScreen.vue` o card está inteiramente comentado. Aqui a barra só tem
+E o cartão de itinerário **não conversa com o mapa** lá — são irmãos independentes, e
+na tela que o usaria ele está inteiramente comentado. Aqui a barra só tem
 razão de existir ligada ao `focus()`; é justamente a integração que falta lá.
 
 ### Depende da 021

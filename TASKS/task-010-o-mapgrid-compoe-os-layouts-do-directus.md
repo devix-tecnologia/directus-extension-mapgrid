@@ -190,7 +190,7 @@ regressão está em `tests/e2e/mapgrid-options-persistence.spec.ts`.
 
 A pergunta deixou de ser "o que o Directus já tem" e passou a ser "isto é do
 MapGrid ou do mapa?", porque o MapGrid deve poder usar qualquer mapa — o do
-Directus, o 3dmap do geohub e outros — atrás de um contrato próprio
+Directus, um mapa 3D de outro projeto e outros — atrás de um contrato próprio
 ([task-011](task-011-o-mapgrid-aceita-qualquer-mapa-atras-de-um-contrato-proprio.md)).
 
 - **`MapToolbar` fica, e é do MapGrid.** Os controles dela falam com o contrato
@@ -253,7 +253,7 @@ componente de mapa **não oferece como mover a câmera depois de montado**. A
 instância do MapLibre é um `let map` privado, sem `defineExpose`; a prop
 `camera` só é lida no `new Map({ ...props.camera })`. Remontar o componente com
 uma câmera nova funciona, mas foi **descartado**: a navegação entre leituras de
-placa (task-381 do geohub) centraliza a cada passo e faria dezenas de
+placa centraliza a cada passo e faria dezenas de
 remontagens, cada uma recriando o mapa e baixando os tiles.
 
 O que o componente oferece é um `watch` de `bounds` que chama
@@ -299,7 +299,7 @@ em Brasília (zoom 9) e depois de cada clique nas linhas de Manaus, Recife e
 Curitiba, da esquerda para a direita. O "antes" é a base da branch (`7250590`);
 o "depois" é a branch.
 
-**`zoomOnClick` desligado** — centraliza mantendo o zoom (o caso da task-381):
+**`zoomOnClick` desligado** — centraliza mantendo o zoom (o caso da navegação entre leituras):
 
 ![Antes: o mapa fica em Brasília nos quatro quadros](assets/task-010-enquadramento-mantendo-o-zoom-antes.jpg)
 ![Depois: Brasília, Manaus, Recife e Curitiba, na mesma escala](assets/task-010-enquadramento-mantendo-o-zoom-depois.jpg)

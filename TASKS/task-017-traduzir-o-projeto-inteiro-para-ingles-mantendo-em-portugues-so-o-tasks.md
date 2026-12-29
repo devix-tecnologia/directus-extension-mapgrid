@@ -29,7 +29,7 @@ Ficam em português, por decisão tomada na criação (Sidarta, 2026-09-25):
 Documentos e configuração, por área:
 
 - `dev-docs/padroes/` — a pasta e o `estrutura-de-modulos.md` inteiro, em
-  português. Atenção: é o registro de padrão de **outro** projeto (OpenTask),
+  português. Atenção: é o registro de padrão de **outro** projeto (OpenTask), <!-- nomes-vedados-permitir 0315771b -- crédito à origem do padrão de módulos -->
   cita irmãos que não existem aqui (`typestate-handles.md`,
   `arquitetura-casos-de-uso.md`, `packages/declaracao-saude-types/...`) e dita
   "**Português primeiro** em nomes" — o oposto da regra deste repo. Ver "O
@@ -90,7 +90,7 @@ Não é escopo, e fica como está:
 
 ### O destino do `dev-docs/padroes/`
 
-O `estrutura-de-modulos.md` descreve o padrão de módulos da **OpenTask**, não do
+O `estrutura-de-modulos.md` descreve o padrão de módulos da **OpenTask**, não do <!-- nomes-vedados-permitir 0315771b -- crédito à origem do padrão de módulos -->
 MapGrid: cita `packages/declaracao-saude-types/`, irmãos que não existem nesta
 árvore e manda "português primeiro". Traduzi-lo cega é trabalho perdido — o
 documento pode nem pertencer a este repositório. Cabe decisão (reservada a uma

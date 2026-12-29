@@ -6,7 +6,7 @@
 - Priority: 930
 
 ## Description
-Proposta combinada com o Sidarta (pela sessão do geohub): o admin grava o
+Proposta combinada com o Sidarta: o admin grava o
 enquadramento atual como visão padrão da coleção, e quem abre a coleção sem
 ter mexido no mapa cai nela.
 
@@ -28,7 +28,7 @@ coleção abre no mapa-múndi, porque o Directus só enquadra os dados sozinho
 quando a geometria é `json`. O "enquadramento automático" tem de cobrir esse
 caso.
 
-O geohub (extensão furto-roubo-veiculo) reconcilia o `layout_options` do preset
+Um projeto consumidor reconcilia o `layout_options` do preset
 padrão a cada boot e vai preservar `mapgrid.map.cameraOptions` e
 `mapgrid.defaultView`.
 
