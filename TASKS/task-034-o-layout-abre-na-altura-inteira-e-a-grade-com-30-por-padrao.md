@@ -6,8 +6,8 @@
 
 ## Description
 
-Visto no Geohub da SESP (mapgrid 2.1.1, Directus 11.15.4) em 28/12/2026, num marcador global do
-layout MapGrid sobre `geobox_leitura_placa`: ao abrir o marcador, o conjunto fica com uns 410 px
+Visto numa instalação com Directus 11.15.4 (mapgrid 2.1.1) em 28/12/2026, num marcador global do
+layout MapGrid: ao abrir o marcador, o conjunto fica com uns 410 px
 numa janela de mais de 1000 px, com o mapa numa faixa de uns 130 px e a grade vazia abaixo.
 Arrastar a divisória faz o layout ocupar a altura toda; gravar o marcador com a divisória no
 lugar não resolve, e ao reabrir volta a abrir errado. Além disso, a proporção padrão passa a ser
@@ -24,7 +24,7 @@ grade com uns 30% da altura e mapa com o resto.
 - [x] A altura do layout é toda a altura disponível abaixo de onde ele começa, sem depender de
       uma medida única
 - [x] O padrão passa a ser mapa com 70% e grade com 30%, quando o preset não traz `mapShare`
-- [ ] Publicar e passar o número da versão ao Geohub — a pedido de Sidarta
+- [ ] Publicar — a pedido de Sidarta
 
 ## Notes
 
@@ -37,7 +37,7 @@ grade com uns 30% da altura e mapa com o resto.
   (`.sp-root`, os painéis divididos) é montada com a navegação empilhada acima do conteúdo e só
   um quadro depois põe os painéis lado a lado. O topo medido sai maior pela altura da navegação
   (298 em vez de 60), e a altura gravada fica curta por esse tanto: quanto mais coleções e
-  marcadores na navegação, mais curto o layout — por isso os 410 px do Geohub. Arrastar a
+  marcadores na navegação, mais curto o layout — por isso os 410 px daquela instalação. Arrastar a
   divisória corrigia porque `commitShare` dispara um `resize` da janela, que mede de novo; não é
   a opção gravada, e por isso salvar o marcador não resolvia.
 - Correção: o serviço `available-height` calcula a altura e observa, com `ResizeObserver`, os
@@ -55,15 +55,15 @@ grade com uns 30% da altura e mapa com o resto.
 - Capturas em `TASKS/assets`, Directus 11.15.4, janela de 1600 × 1050:
   `task-034-marcador-sem-registros-antes.jpg` (build de `develop`, Directus do npm com SQLite,
   janela de 1280 × 720), `task-034-marcador-sem-registros-depois.jpg` e
-  `task-034-grade-com-30-por-cento-depois.jpg` (na `note-rf17`, coleção de leituras de placa:
+  `task-034-grade-com-30-por-cento-depois.jpg` (numa máquina Linux de teste, coleção de leituras de placa:
   layout com 990 px a partir do topo 60, grade com 289).
-- Prova em 28/12/2026 na `note-rf17` (máquina do Rafael), stack do repositório com
+- Prova em 28/12/2026 numa máquina Linux de teste, stack do repositório com
   `directus/directus:11.15.4` e PostGIS: `mapgrid-height.spec.ts` (7), `mapgrid-split.spec.ts`
   (2, com o duplo clique voltando para 0,7) e `mapgrid-layout.spec.ts` passam. Na primeira
-  rodada um teste de ordenação e um da grade vazia falharam por tempo, com a conexão
-  retransmitida, e passaram ao repetir.
+  rodada um teste de ordenação e um da grade vazia falharam por tempo, com a rede
+  lenta, e passaram ao repetir.
 - A branch local `fix/task-033-card-e-altura`, ainda fora de `develop`, troca o CSS de reserva
   de `.mapgrid-layout` por `block-size: 100%`, sem margem nem moldura. Ela não remove este
   defeito, porque a altura em linha do `fitHeight` vence o CSS. As duas se juntam sem conflito
   (`git merge-tree` limpo).
-- Não verificado: a suíte e2e completa (rodaram 4 specs dos 20) e o Geohub com a versão nova.
+- Não verificado: a suíte e2e completa (rodaram 4 specs dos 20) e aquela instalação com a versão nova.

@@ -6,8 +6,8 @@
 
 ## Description
 
-Visto no Geohub da SESP em 28/12/2026, no marcador de `geobox_leitura_placa` cujo filtro não casa
-com nenhum registro até a pessoa digitar a placa: a metade de baixo do MapGrid fica em branco,
+Visto numa instalação com Directus 11.15.4 em 28/12/2026, num marcador cujo filtro não casa
+com nenhum registro até a pessoa digitar o que procura: a metade de baixo do MapGrid fica em branco,
 sem cabeçalho nem linha, e quem abre a tela não entende que ali é a grade. O tabular do Directus
 desenha os slots `no-results` e `no-items` nesse caso, e o MapGrid não passa nenhum dos dois.
 
@@ -38,11 +38,11 @@ desenha os slots `no-results` e `no-items` nesse caso, e o MapGrid não passa ne
 - O tabular embutido não recebe o filtro nem a busca da página, e por isso pede o slot
   `no-items` também quando foi o filtro que não achou nada. Qual dos dois desenhar é decidido no
   MapGrid, pelos `filterUser` e `search` que o Directus entrega a todo layout.
-- Prova em 28/12/2026 na `note-rf17` (máquina do Rafael, pelo Tailscale), stack do repositório
+- Prova em 28/12/2026 numa máquina Linux de teste, stack do repositório
   com `directus/directus:11.15.4` e `postgis/postgis:16-3.5` (a imagem que já estava lá, em vez
-  da 15-3.3 do compose), Playwright rodando do MacBook com o Chrome: os 3 testes de
+  da 15-3.3 do compose), Playwright rodando de outra máquina com o Chrome: os 3 testes de
   `mapgrid-empty-grid.spec.ts` passam; em pt-BR a grade mostra "Sem resultados", "Ajuste ou limpe
   os filtros de busca para ver resultados." e "Limpar filtros". Capturas em `TASKS/assets`:
   `task-035-grade-vazia-antes.jpg`, `task-034-marcador-sem-registros-depois.jpg` e
   `task-035-colecao-vazia-depois.jpg`.
-- Não verificado: o Geohub com a versão nova.
+- Não verificado: aquela instalação com a versão nova.
