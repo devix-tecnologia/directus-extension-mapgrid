@@ -13,7 +13,7 @@ import {
 /**
  * The queue order: **the lowest `Priority` wins**.
  *
- * This is where this queue diverges from geohub's, and the divergence is the
+ * This is where this queue diverges from another project's, and the divergence is the
  * reason the file was not copied from there. In taskin, `Priority` is stored in
  * the task's `order` field — it is a POSITION in the queue, not a weight.
  * Sorting descending would invert the order the repository wrote.

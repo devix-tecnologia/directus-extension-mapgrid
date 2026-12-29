@@ -7,7 +7,7 @@
  * cause if nobody looks now:
  *
  *   * without `node_modules`, the agent sees "Cannot find module" and tries to
- *     fix the install — that is how a whole round was lost in geohub;
+ *     fix the install — that is how a whole round was lost in another project;
  *   * without `dist/index.js`, `docker-compose.test.yml` mounts an empty
  *     DIRECTORY in place of the file (Docker creates it instead of failing),
  *     Directus comes up without the extension, and the e2e fails for a reason
