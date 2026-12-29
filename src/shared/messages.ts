@@ -151,7 +151,7 @@ export const MESSAGES = {
       'A time axis of the records appears here once a date field is chosen, in {where} › {playback} › {timeField}.',
     tourOptionsTitle: 'Where it is all set',
     tourOptionsBody:
-      'Everything this tour shows is set here, under {where}. What you change is kept for you; save it as a bookmark to share it.',
+      'Everything this tour shows is set here, under {where}. What you change is kept for you; a bookmark keeps it under a name.',
     tourOptionsOffBody:
       'Open the sidebar, with the button at the top right, and then {where}: everything this tour shows is set there.',
     tourColumnsTitle: 'Columns of the grid',
@@ -184,7 +184,7 @@ export const MESSAGES = {
       'Drag this handle to give the map or the grid more room; a double click puts the default back.',
     tourBookmarkTitle: 'Save it as a bookmark',
     tourBookmarkBody:
-      'The bookmark icon beside the title keeps the filters and all these options under a name, for you or for everyone.',
+      'The bookmark icon beside the title keeps the filters and all these options under a name, for you only; inside a bookmark of yours, it saves what you changed. Sharing with everyone is for an administrator: in Settings › Bookmarks, change the scope of the bookmark.',
   },
   'pt-BR': {
     loading: 'Carregando…',
@@ -333,7 +333,7 @@ export const MESSAGES = {
       'Um eixo de tempo dos registros aparece aqui quando um campo de data é escolhido, em {where} › {playback} › {timeField}.',
     tourOptionsTitle: 'Onde tudo se ajusta',
     tourOptionsBody:
-      'Tudo o que esta apresentação mostra se ajusta aqui, em {where}. O que você muda fica guardado para você; salve como marcador para compartilhar.',
+      'Tudo o que esta apresentação mostra se ajusta aqui, em {where}. O que você muda fica guardado para você; um marcador guarda com um nome.',
     tourOptionsOffBody:
       'Abra a barra lateral, pelo botão no alto à direita, e depois {where}: tudo o que esta apresentação mostra se ajusta ali.',
     tourColumnsTitle: 'Colunas da grade',
@@ -366,7 +366,7 @@ export const MESSAGES = {
       'Arraste esta alça para dar mais espaço ao mapa ou à grade; um duplo clique volta ao padrão.',
     tourBookmarkTitle: 'Salvar como marcador',
     tourBookmarkBody:
-      'O ícone de marcador ao lado do título guarda os filtros e todas estas opções com um nome, para você ou para todos.',
+      'O ícone de marcador ao lado do título guarda os filtros e todas estas opções com um nome, só para você; dentro de um marcador seu, ele salva o que você mudou. Compartilhar com todos é do administrador: em Configurações › Favoritos, troque o escopo do marcador.',
   },
 } as const;
 

@@ -57,6 +57,24 @@ nas opções de layout.
 - **O roteiro espera os registros chegarem** antes de pôr um em foco: pedido com a página ainda
   carregando, ele abria sem cartão. Apareceu no e2e, não em uso.
 
+## Correção do passo "Salvar como marcador"
+
+O texto dizia que o ícone ao lado do título guarda "para você ou para todos". Em 28/12/2026, numa
+instalação com Directus 11.15.4, um administrador viu que não: o ícone só cria marcador
+pessoal. Conferido na stack 11.15.4, como administrador e como perfil restrito, com o mesmo
+resultado nos dois:
+
+- sem marcador aberto, o ícone abre "Criar marcador", que pede nome, ícone e cor, sem escolha de
+  escopo; o marcador nasce com o usuário de quem criou;
+- dentro de um marcador pessoal alterado, o ícone vira "Atualizar Favorito" e grava a mudança;
+- dentro de um marcador global alterado, o ícone continua "Criar marcador" (outro, pessoal), com
+  "Redefinir Favoritos" ao lado; o global não muda no banco.
+
+O texto passou a dizer isso, e que compartilhar com todos é do administrador, em Configurações ›
+Favoritos, trocando o escopo. O passo das opções deixou de dizer "salve como marcador para
+compartilhar". Não conferido na stack: a tela de Configurações › Favoritos (o caminho é o que
+foi usado naquela instalação).
+
 ## Verificação
 
 - Unidade: 551 + 4 passam; lint e typecheck limpos; build e `build-storybook` passam.

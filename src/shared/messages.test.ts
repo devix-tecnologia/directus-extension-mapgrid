@@ -50,4 +50,13 @@ describe('the tour texts', () => {
       expect(tourTexts('pt-BR')).not.toContain(field);
     }
   });
+
+  it('do not promise a shared bookmark from the icon, which only makes a personal one', () => {
+    expect(MESSAGES['en-US'].tourBookmarkBody).toContain('for you only');
+    expect(MESSAGES['en-US'].tourBookmarkBody).toContain('administrator');
+    expect(MESSAGES['pt-BR'].tourBookmarkBody).toContain('só para você');
+    expect(MESSAGES['pt-BR'].tourBookmarkBody).toContain('administrador');
+    expect(MESSAGES['en-US'].tourOptionsBody).not.toContain('share');
+    expect(MESSAGES['pt-BR'].tourOptionsBody).not.toContain('compartilhar');
+  });
 });
