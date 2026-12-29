@@ -1201,7 +1201,7 @@ const mapProps = computed(() => ({
 }
 
 .mapgrid-pane--grid {
-  flex: 0 0 40%;
+  flex: 0 0 30%;
   overflow: auto;
 }
 
