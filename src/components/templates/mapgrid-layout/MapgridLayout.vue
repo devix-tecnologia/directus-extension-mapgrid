@@ -1341,15 +1341,12 @@ const mapProps = computed(() => ({
 </script>
 
 <style scoped>
+/* the whole content area, edge to edge, as the Directus map layout takes it */
 .mapgrid-layout {
-  height: calc(100vh - 120px);
+  block-size: 100%;
   display: flex;
   flex-direction: column;
   position: relative;
-  padding: var(--content-padding);
-  padding-top: 0;
-  /* not --content-padding-bottom: that is the gap for full-page pagination */
-  padding-bottom: var(--content-padding);
 }
 
 .mapgrid-container {
@@ -1358,8 +1355,6 @@ const mapProps = computed(() => ({
   height: 100%;
   gap: var(--content-padding);
   background: var(--theme--background);
-  border: 1px solid var(--theme--border-color-subdued);
-  border-radius: var(--theme--border-radius);
   overflow: hidden;
 }
 
