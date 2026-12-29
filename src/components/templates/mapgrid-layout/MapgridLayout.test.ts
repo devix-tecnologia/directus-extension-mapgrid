@@ -34,10 +34,13 @@ function fakeEmbedded(
   const component = defineComponent({
     name: `embedded-${id}`,
     inheritAttrs: false,
-    setup() {
+    setup(_, { slots }) {
       received.attrs = useAttrs();
       return () =>
         h('div', { class: `embedded-${id}` }, [
+          typeof state.drawnSlot === 'string'
+            ? slots[state.drawnSlot]?.(state.drawnSlotScope as Record<string, unknown>)
+            : null,
           h('table', [
             h(
               'tbody',
@@ -399,6 +402,8 @@ function mountWalk(
     itemFields?: (id: string | number) => Record<string, unknown>;
     /** Any other prop the layout takes. */
     props?: Record<string, unknown>;
+    /** The slots the Directus page hands the layout. */
+    slots?: Record<string, (scope: Record<string, unknown>) => unknown>;
   } = {}
 ) {
   const ids = options.ids ?? [1, 2, 3];
@@ -444,6 +449,7 @@ function mountWalk(
       queryKey: 'first-query',
       ...options.props,
     },
+    slots: options.slots,
     global: { components: directusComponentStubs },
   });
 
@@ -1474,6 +1480,51 @@ describe('MapgridLayout — the Directus sidebar', () => {
 
     expect(collapseSidebar).toHaveBeenCalledTimes(1);
     localStorage.clear();
+  });
+});
+
+describe('MapgridLayout — a grid with no row', () => {
+  const PAGE_SLOTS = {
+    'no-results': () => h('p', { class: 'page-no-results' }, 'No Results'),
+    'no-items': () => h('p', { class: 'page-no-items' }, 'No Items'),
+    error: (scope: Record<string, unknown>) =>
+      h('p', { class: 'page-error' }, String((scope.error as Error).message)),
+  };
+
+  const gridWith = async (
+    drawnSlot: string,
+    props: Record<string, unknown> = {},
+    drawnSlotScope: Record<string, unknown> = {}
+  ): Promise<string> => {
+    const { wrapper, gridState } = mountWalk({ ids: [], props, slots: PAGE_SLOTS });
+    gridState.drawnSlotScope = drawnSlotScope;
+    gridState.drawnSlot = drawnSlot;
+    await nextTick();
+    return wrapper.get('.mapgrid-pane--grid').text();
+  };
+
+  it('draws what the page says of a filter that found nothing, though the grid takes it for an empty collection', async () => {
+    const filterUser = { _and: [{ plate: { _eq: 'ABC1D23' } }] };
+
+    expect(await gridWith('no-items', { filterUser })).toBe('No Results');
+  });
+
+  it('draws the same when it was the search that found nothing', async () => {
+    expect(await gridWith('no-results', { search: 'ABC1D23' })).toBe('No Results');
+  });
+
+  it('draws what the page says of an empty collection when nothing was searched or filtered', async () => {
+    expect(await gridWith('no-items', { filterUser: null, search: null })).toBe('No Items');
+  });
+
+  it('draws the page error with what the grid tells of it', async () => {
+    expect(await gridWith('error', {}, { error: new Error('Forbidden') })).toBe('Forbidden');
+  });
+
+  it('draws none of it while the grid has rows', () => {
+    const { wrapper } = mountWalk({ slots: PAGE_SLOTS });
+
+    expect(wrapper.find('.page-no-results, .page-no-items, .page-error').exists()).toBe(false);
   });
 });
 
