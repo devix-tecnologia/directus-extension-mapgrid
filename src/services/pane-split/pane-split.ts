@@ -1,6 +1,6 @@
 import type { IPaneSplit } from './pane-split.types';
 
-export const DEFAULT_MAP_SHARE = 0.6;
+export const DEFAULT_MAP_SHARE = 0.7;
 export const MIN_MAP_SHARE = 0.25;
 export const MAX_MAP_SHARE = 0.85;
 export const MAP_SHARE_STEP = 0.05;

@@ -37,7 +37,7 @@ const STEPS = 4;
 /**
  * The same capture also becomes task evidence, when asked for.
  *
- * The naming convention comes from geohub:
+ * The naming convention:
  * `TASKS/assets/task-NNN-<label>-<moment>.png`, with the moment in the name and
  * not in a subfolder, so the before/after pair shows up side by side when the
  * folder is opened.

@@ -33,3 +33,30 @@ describe('MESSAGES — pt-BR has to keep up with en-US', () => {
     }
   });
 });
+
+describe('the tour texts', () => {
+  const tourTexts = (locale: keyof typeof MESSAGES): string =>
+    Object.entries(MESSAGES[locale])
+      .filter(([key]) => key.startsWith('tour'))
+      .map(([, text]) => text)
+      .join(' ')
+      .toLowerCase();
+
+  it('name no field a collection may not have', () => {
+    for (const field of ['municipality', 'neighbourhood', 'address', 'status']) {
+      expect(tourTexts('en-US')).not.toContain(field);
+    }
+    for (const field of ['município', 'bairro', 'endereço', 'status']) {
+      expect(tourTexts('pt-BR')).not.toContain(field);
+    }
+  });
+
+  it('do not promise a shared bookmark from the icon, which only makes a personal one', () => {
+    expect(MESSAGES['en-US'].tourBookmarkBody).toContain('for you only');
+    expect(MESSAGES['en-US'].tourBookmarkBody).toContain('administrator');
+    expect(MESSAGES['pt-BR'].tourBookmarkBody).toContain('só para você');
+    expect(MESSAGES['pt-BR'].tourBookmarkBody).toContain('administrador');
+    expect(MESSAGES['en-US'].tourOptionsBody).not.toContain('share');
+    expect(MESSAGES['pt-BR'].tourOptionsBody).not.toContain('compartilhar');
+  });
+});

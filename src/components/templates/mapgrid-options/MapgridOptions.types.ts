@@ -37,6 +37,7 @@ export interface MapgridOptionsProps {
   playbackTimeField?: string;
   headingSource?: HeadingSource;
   headingField?: string;
+  routeField?: string;
   trailLength?: number;
   showCard?: boolean;
   cardImageField?: string;
@@ -63,6 +64,8 @@ export interface MapgridOptionsEmits {
   'update:playbackTimeField': [value: string];
   'update:headingSource': [value: HeadingSource];
   'update:headingField': [value: string];
+  /** Empty clears the choice, and no route is drawn. */
+  'update:routeField': [value: string];
   'update:trailLength': [value: number];
   'update:showCard': [value: boolean];
   'update:cardImageField': [value: string];

@@ -1,5 +1,10 @@
 import { COLLECTION_NAME } from '../helper-collection';
-import { apiRequest, type DirectusCollectionResponse, unwrapItems } from './directus-api';
+import {
+  apiRequest,
+  type DirectusCollectionResponse,
+  type DirectusSingleResponse,
+  unwrapItems,
+} from './directus-api';
 
 export interface Preset {
   id?: string;
@@ -96,6 +101,29 @@ export async function ensureMapGridPreset(
     layout_query: { mapgrid: { ...preset.layout_query?.mapgrid, ...overrides.query } },
     layout_options: { mapgrid: { ...preset.layout_options?.mapgrid, ...overrides.options } },
   });
+}
+
+/**
+ * A global bookmark of the MapGrid — no `user` and no `role`, as an admin shares
+ * one with everybody. Returns its id, which is how the page is opened on it.
+ */
+export async function createMapGridBookmark(
+  name: string,
+  overrides: { filter?: Record<string, unknown>; options?: Record<string, unknown> } = {},
+  collection: string = COLLECTION_NAME
+): Promise<string> {
+  const preset = mapGridPresetFor(collection);
+  const response = await apiRequest<DirectusSingleResponse<{ id: number | string }>>(
+    'POST',
+    '/presets',
+    {
+      ...preset,
+      bookmark: name,
+      filter: overrides.filter ?? null,
+      layout_options: { mapgrid: { ...preset.layout_options?.mapgrid, ...overrides.options } },
+    }
+  );
+  return String(response.data.id);
 }
 
 /** The plain Directus map layout, without the MapGrid, to compare against it. */

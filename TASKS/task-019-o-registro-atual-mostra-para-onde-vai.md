@@ -60,8 +60,8 @@ Duas origens de rumo, as duas nesta task (decisão do Sidarta):
 ## Notes
 
 ### O ângulo certo é o de tela, não o azimute
-Vem do estudo do `ceturb/mobi-gv`, feito a pedido do Sidarta. Lá as setas de
-sentido saem do `leaflet-polylinedecorator` (`MapaLeaflet.vue:450-472`), que
+Vem do estudo de outro sistema, feito a pedido do Sidarta. Lá as setas de
+sentido saem do `leaflet-polylinedecorator`, que
 calcula o ângulo entre dois vértices **já projetados** — e o plugin não serve
 aqui, porque depende da instância do Leaflet.
 
@@ -74,9 +74,9 @@ Com origem `field`, o valor é geográfico e aí sim precisa descontar
 `cameraOptions.bearing`.
 
 ### O campo pode vir negativo
-Medido no `mobi-gv`: o tipo declara 0-360 horário a partir do Norte
-(`Mapa.types.ts:59-74`, que é a melhor especificação escrita de rumo que achei),
-e a API real entrega `direcao: -137`. Normalizar é obrigatório, e por isso a
+Medido nesse outro sistema: o tipo declara 0-360 horário a partir do Norte
+(a melhor especificação escrita de rumo que achei), e a API real entrega um
+valor negativo (-137). Normalizar é obrigatório, e por isso a
 semente do e2e leva um negativo.
 
 ### Sem rumo, sem seta
@@ -84,7 +84,7 @@ Primeiro registro da sequência, campo nulo ou ilegível, dois pontos coincident
 **Não** repetir o último rumo conhecido: uma seta errada é pior que seta nenhuma.
 
 ### Legibilidade
-Receita copiada do `mobi-gv` (`MapaLeaflet.vue:461-462`): contorno branco e
+Receita copiada desse outro sistema: contorno branco e
 preenchimento na cor do tema, com `paint-order: stroke fill`. É o que faz a seta
 ler sobre basemap claro e escuro.
 

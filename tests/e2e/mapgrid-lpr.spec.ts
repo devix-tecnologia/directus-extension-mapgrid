@@ -1,7 +1,6 @@
 /**
- * The GeoHub tracking requests, over a licence plate recognition collection:
- * each test is one item of "Pontos de melhoria para o módulo de tracking" that
- * the MapGrid answers once configured on such a collection.
+ * Tracking requests, over a licence plate recognition collection: each test is
+ * one request that the MapGrid answers once configured on such a collection.
  */
 import { expect, test } from '@playwright/test';
 import { DistanceMeasure } from '../../src/services/distance-measure/index';

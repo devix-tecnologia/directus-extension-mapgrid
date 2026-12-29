@@ -14,7 +14,7 @@ o rastro que faz a reprodução **parecer movimento** em vez de um ponto que
 pisca de lugar em lugar.
 
 E o rastro carrega o sentido: setas repetidas ao longo da linha, não uma seta só
-na ponta. A ideia vem do `ceturb/mobi-gv` e é melhor que desenhar a direção
+na ponta. A ideia vem de outro sistema e é melhor que desenhar a direção
 apenas no registro atual — ver "Setas ao longo da linha".
 
 Como a instância do MapLibre é privada, o desenho é um `<svg>` absoluto sobre o
@@ -57,7 +57,7 @@ se alguém clicar numa linha distante, aparece uma reta longa. É fiel ao que a
 extensão sabe, e precisa estar dito no TSDoc.
 
 ### Setas ao longo da linha
-Do `mobi-gv` (`MapaLeaflet.vue:450-472`): as setas se repetem a cada 20 px, e
+Desse outro sistema: as setas se repetem a cada 20 px, e
 por isso o sentido é legível em qualquer trecho visível, mesmo com as pontas do
 trajeto fora da tela. Em SVG isso é `marker-mid` num `<path>` — mais barato que
 a solução deles, que instancia um decorator.
@@ -66,14 +66,13 @@ Espaçamento em **pixels**, não em metros: a densidade na tela não muda com o
 zoom.
 
 ### As três camadas
-Copiadas de `MapaLeaflet.vue:434-448`, que é a receita que faz a linha ler sobre
+Copiadas do mesmo sistema; é a receita que faz a linha ler sobre
 qualquer basemap: halo branco por baixo (`stroke-width: 9`, `opacity .6`,
 `linecap round`), traço da cor do tema por cima (`5`), setas com contorno branco.
 
 ### Setas marchando
-O `mobi-gv` tentou (`decoratorOffset` + `setInterval` de 300 ms redesenhando as
-três polylines) e **comentou o código** — `MapaLeaflet.vue:679-686`, com o
-`clearInterval` órfão logo abaixo. Em SVG sai de graça com `stroke-dasharray` +
+O outro sistema tentou (um `setInterval` de 300 ms redesenhando as três
+polylines) e desistiu, deixando o código comentado. Em SVG sai de graça com `stroke-dasharray` +
 `stroke-dashoffset` animado por CSS, sem recálculo nenhum. Fica como opcional
 desta task, e é a primeira coisa a cortar se o escopo apertar.
 

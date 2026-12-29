@@ -189,6 +189,21 @@ describe('MapToolbar — the tour', () => {
 
     await control(wrapper, 'tour').trigger('click');
 
-    expect(wrapper.emitted('tour')).toHaveLength(1);
+    expect(wrapper.emitted('tour')).toEqual([['use']]);
+  });
+
+  it('asks which one when there is more than one, and starts the one picked', async () => {
+    const wrapper = toolbar({ tourScripts: ['use', 'adjust'] });
+
+    await control(wrapper, 'tour').trigger('click');
+    expect(wrapper.emitted('tour')).toBeUndefined();
+    expect(wrapper.findAll('[data-tour-script]').map((item) => item.text())).toEqual([
+      'How to use it',
+      'How to set it up',
+    ]);
+
+    await wrapper.get('[data-tour-script="adjust"]').trigger('click');
+
+    expect(wrapper.emitted('tour')).toEqual([['adjust']]);
   });
 });

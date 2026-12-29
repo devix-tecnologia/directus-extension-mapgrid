@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { mount, type VueWrapper } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   computed,
   defineComponent,
@@ -34,10 +34,13 @@ function fakeEmbedded(
   const component = defineComponent({
     name: `embedded-${id}`,
     inheritAttrs: false,
-    setup() {
+    setup(_, { slots }) {
       received.attrs = useAttrs();
       return () =>
         h('div', { class: `embedded-${id}` }, [
+          typeof state.drawnSlot === 'string'
+            ? slots[state.drawnSlot]?.(state.drawnSlotScope as Record<string, unknown>)
+            : null,
           h('table', [
             h(
               'tbody',
@@ -399,6 +402,8 @@ function mountWalk(
     itemFields?: (id: string | number) => Record<string, unknown>;
     /** Any other prop the layout takes. */
     props?: Record<string, unknown>;
+    /** The slots the Directus page hands the layout. */
+    slots?: Record<string, (scope: Record<string, unknown>) => unknown>;
   } = {}
 ) {
   const ids = options.ids ?? [1, 2, 3];
@@ -444,6 +449,7 @@ function mountWalk(
       queryKey: 'first-query',
       ...options.props,
     },
+    slots: options.slots,
     global: { components: directusComponentStubs },
   });
 
@@ -1093,6 +1099,113 @@ describe('MapgridLayout — the trail', () => {
 
 const MINUTE = 60_000;
 
+describe('MapgridLayout — the routes', () => {
+  const PLATE: Record<number, string> = { 1: 'ABC', 2: 'XYZ', 3: 'ABC', 4: 'XYZ', 5: 'ABC' };
+  const WHEN: Record<number, string> = {
+    1: '2026-05-27T14:30:00Z',
+    2: '2026-05-27T14:00:00Z',
+    3: '2026-05-27T14:10:00Z',
+    4: '2026-05-27T14:20:00Z',
+    5: '2026-05-27T14:20:00Z',
+  };
+
+  const routesWalk = async (props: Record<string, unknown> = {}) => {
+    const fetchItems = vi.fn(async (keys: readonly unknown[], fields: readonly string[]) =>
+      (keys as number[]).map((id) => ({
+        id,
+        ...(fields.includes('plate') ? { plate: PLATE[id] } : {}),
+        ...(fields.includes('captured_at') ? { captured_at: WHEN[id] } : {}),
+      }))
+    );
+    const walk = mountWalk({
+      ids: [1, 2, 3, 4, 5],
+      cameraTracking: 'off',
+      props: { routeField: 'plate', playbackTimeField: 'captured_at', fetchItems, ...props },
+    });
+    givePaneSize(walk.wrapper);
+    await walk.ready();
+    await flushPromises();
+    return { walk, fetchItems };
+  };
+
+  const routeKeys = (wrapper: VueWrapper): string[] =>
+    wrapper.findAll('[data-route]').map((route) => route.attributes('data-route') as string);
+
+  const legsOf = (wrapper: VueWrapper, key: string): number =>
+    wrapper.findAll(`[data-route="${key}"] .map-routes__line`).length;
+
+  it('draws no route while no field joins the records', async () => {
+    const { walk } = await routesWalk({ routeField: undefined });
+
+    expect(walk.wrapper.find('[data-routes]').exists()).toBe(false);
+  });
+
+  it('draws one route per value of the field, with a leg between consecutive records', async () => {
+    const { walk } = await routesWalk();
+
+    expect(routeKeys(walk.wrapper)).toEqual(['ABC', 'XYZ']);
+    expect(legsOf(walk.wrapper, 'ABC')).toBe(2);
+    expect(legsOf(walk.wrapper, 'XYZ')).toBe(1);
+  });
+
+  it('asks for the joining field apart from the columns the grid shows', async () => {
+    const { fetchItems } = await routesWalk();
+
+    expect(fetchItems).toHaveBeenCalledWith([1, 2, 3, 4, 5], ['id', 'plate']);
+  });
+
+  it('joins the records in the order they happened, whatever the grid order', async () => {
+    const { walk } = await routesWalk();
+    const start = (leg: number): string =>
+      walk.wrapper
+        .findAll('[data-route="ABC"] .map-routes__line')
+        [leg]?.attributes('points')
+        ?.split(' ')[0] as string;
+    const pointOf = async (id: number): Promise<string> => {
+      await walk.click(id);
+      const at = currentPointAt(walk.wrapper);
+      return `${at?.x.toFixed(1)},${at?.y.toFixed(1)}`;
+    };
+
+    expect(start(0)).toBe(await pointOf(3));
+    expect(start(1)).toBe(await pointOf(5));
+  });
+
+  it('marks the route the current record is on, and steps the others back', async () => {
+    const { walk } = await routesWalk();
+
+    await walk.click(2);
+
+    expect(walk.wrapper.get('[data-route="XYZ"]').classes()).toContain(
+      'map-routes__route--current'
+    );
+    expect(walk.wrapper.get('[data-route="ABC"]').classes()).toContain('map-routes__route--aside');
+  });
+});
+
+describe('MapgridLayout — fields the person cannot read', () => {
+  it('asks for no time, course or route field that Directus would refuse', async () => {
+    const fetchItems = vi.fn(async () => []);
+    const walk = mountWalk({
+      cameraTracking: 'off',
+      props: {
+        playbackTimeField: 'captured_at',
+        headingSource: 'field',
+        headingField: 'course',
+        routeField: 'plate',
+        readableField: () => false,
+        fetchItems,
+      },
+    });
+    await walk.ready();
+
+    await walk.press('next');
+    await flushPromises();
+
+    expect(fetchItems).not.toHaveBeenCalled();
+  });
+});
+
 describe('MapgridLayout — playback on the data clock', () => {
   it('waits the time between the records, sped up', async () => {
     vi.useFakeTimers();
@@ -1311,6 +1424,72 @@ describe('MapgridLayout — the capture card', () => {
     expect(walk.wrapper.find('[data-capture-card]').exists()).toBe(true);
   });
 
+  it('opens without the lines the person cannot read, and never asks for their fields', async () => {
+    const { walk, fetchItems } = cardWalk({
+      cardRows: [
+        { template: '{{plate}}' },
+        { label: 'Speed', template: '{{speed}}' },
+        { label: 'Reader', template: '{{reader.label}}' },
+      ],
+      readableField: (path: string) => path !== 'speed' && path !== 'reader.label',
+    });
+    await walk.ready();
+
+    await walk.press('next');
+    await flush();
+
+    expect(fetchItems).toHaveBeenCalledWith([1], ['id', 'plate', 'photo']);
+    expect(walk.wrapper.get('[data-capture-title]').text()).toBe('RQP4C58');
+    const labels = walk.wrapper.findAll('.capture-card__fields dt').map((label) => label.text());
+    expect(labels).toEqual(['Coordinates']);
+  });
+
+  it('leaves out a composed line when one of its fields cannot be read', async () => {
+    const { walk, fetchItems } = cardWalk({
+      cardImageField: undefined,
+      cardRows: [
+        { template: '{{plate}}' },
+        { label: 'Vehicle', template: '{{brand}} {{model}}' },
+        { label: 'Speed', template: '{{speed}} km/h' },
+      ],
+      readableField: (path: string) => path !== 'model',
+    });
+    await walk.ready();
+
+    await walk.press('next');
+    await flush();
+
+    expect(fetchItems).toHaveBeenCalledWith([1], ['id', 'plate', 'speed']);
+    const labels = walk.wrapper.findAll('.capture-card__fields dt').map((label) => label.text());
+    expect(labels).toEqual(['Speed', 'Coordinates']);
+  });
+
+  it('opens without the photo when the person cannot see the file', async () => {
+    const { walk, fetchItems } = cardWalk({ showableFile: () => false });
+    await walk.ready();
+
+    await walk.press('next');
+    await flush();
+
+    expect(fetchItems).toHaveBeenCalledWith([1], ['id', 'plate']);
+    expect(walk.wrapper.get('[data-capture-title]').text()).toBe('RQP4C58');
+    expect(walk.wrapper.find('[data-capture-photo] img').exists()).toBe(false);
+  });
+
+  it('does not keep the record before when the request for this one fails', async () => {
+    const { walk, fetchItems } = cardWalk();
+    await walk.ready();
+    await walk.press('next');
+    await flush();
+    expect(walk.wrapper.get('[data-capture-title]').text()).toBe('RQP4C58');
+
+    fetchItems.mockRejectedValueOnce(new Error('network'));
+    await walk.press('next');
+    await flush();
+
+    expect(walk.wrapper.find('[data-capture-card]').exists()).toBe(false);
+  });
+
   it('is not shown unless asked for', async () => {
     const { walk, fetchItems } = cardWalk({ showCard: false });
     await walk.ready();
@@ -1384,6 +1563,103 @@ describe('MapgridLayout — measuring', () => {
 
 const tourStep = (): string | null =>
   document.querySelector('[data-tour-balloon]')?.getAttribute('data-tour-step') ?? null;
+
+describe('MapgridLayout — the tour and what is turned off', () => {
+  const stepsOf = async (walk: ReturnType<typeof mountWalk>): Promise<string[]> => {
+    const steps: string[] = [];
+    for (let guard = 0; guard < 20 && tourStep() !== null; guard += 1) {
+      steps.push(tourStep() as string);
+      walk.wrapper.findComponent({ name: 'TourBalloon' }).vm.$emit('next');
+      await flush();
+    }
+    return steps;
+  };
+  const balloonText = (): string =>
+    document.querySelector('[data-tour-balloon] .tour-balloon__body')?.textContent ?? '';
+  const centred = (): boolean =>
+    document.querySelector('[data-tour-balloon]')?.hasAttribute('data-tour-centred') === true;
+
+  afterEach(() => {
+    document.getElementById('sidebar')?.remove();
+  });
+
+  it('tells of the card that is off, in the middle of the screen, and where it is turned on', async () => {
+    const walk = mountWalk({ cameraTracking: 'off' });
+    await walk.ready();
+    await walk.press('tour');
+    await flush();
+
+    while (tourStep() !== 'card' && tourStep() !== null) {
+      walk.wrapper.findComponent({ name: 'TourBalloon' }).vm.$emit('next');
+      await flush();
+    }
+
+    expect(tourStep()).toBe('card');
+    expect(centred()).toBe(true);
+    expect(balloonText()).toContain('Layout Options › Capture card');
+    walk.wrapper.unmount();
+  });
+
+  it('offers only the tour of whoever uses the layout where there are no layout options', async () => {
+    const walk = mountWalk({ cameraTracking: 'off' });
+    await walk.ready();
+
+    expect(walk.wrapper.findComponent({ name: 'MapToolbar' }).props('tourScripts')).toEqual([
+      'use',
+    ]);
+    walk.wrapper.unmount();
+  });
+
+  it('offers the tour of the layout options where the app has them, and walks it', async () => {
+    const sidebar = document.createElement('aside');
+    sidebar.id = 'sidebar';
+    document.body.append(sidebar);
+    const walk = mountWalk({ cameraTracking: 'off' });
+    await walk.ready();
+    const toolbar = walk.wrapper.findComponent({ name: 'MapToolbar' });
+    expect(toolbar.props('tourScripts')).toEqual(['use', 'adjust']);
+
+    toolbar.vm.$emit('tour', 'adjust');
+    await flush();
+    await flush();
+
+    expect(await stepsOf(walk)).toEqual([
+      'options',
+      'columns',
+      'cardSetup',
+      'photo',
+      'clock',
+      'paths',
+      'basemap',
+      'split',
+      'bookmark',
+    ]);
+    walk.wrapper.unmount();
+  });
+
+  it('says a part of the card is left out for this person, without naming the field', async () => {
+    const walk = mountWalk({
+      cameraTracking: 'off',
+      props: {
+        showCard: true,
+        cardRows: [{ template: '{{plate}}' }, { label: 'Speed', template: '{{speed}}' }],
+        readableField: (path: string) => path !== 'speed',
+        fetchItems: async () => [{ id: 2, plate: 'RQP4C58' }],
+      },
+    });
+    await walk.ready();
+    await walk.press('tour');
+    await flush();
+    while (tourStep() !== 'card' && tourStep() !== null) {
+      walk.wrapper.findComponent({ name: 'TourBalloon' }).vm.$emit('next');
+      await flush();
+    }
+
+    expect(balloonText()).toContain('your profile cannot read those fields');
+    expect(balloonText()).not.toContain('speed');
+    walk.wrapper.unmount();
+  });
+});
 
 describe('MapgridLayout — the tour', () => {
   it('starts at the map and walks the features that are on screen', async () => {
@@ -1477,13 +1753,116 @@ describe('MapgridLayout — the Directus sidebar', () => {
   });
 });
 
+describe('MapgridLayout — a grid with no row', () => {
+  const PAGE_SLOTS = {
+    'no-results': () => h('p', { class: 'page-no-results' }, 'No Results'),
+    'no-items': () => h('p', { class: 'page-no-items' }, 'No Items'),
+    error: (scope: Record<string, unknown>) =>
+      h('p', { class: 'page-error' }, String((scope.error as Error).message)),
+  };
+
+  const gridWith = async (
+    drawnSlot: string,
+    props: Record<string, unknown> = {},
+    drawnSlotScope: Record<string, unknown> = {}
+  ): Promise<string> => {
+    const { wrapper, gridState } = mountWalk({ ids: [], props, slots: PAGE_SLOTS });
+    gridState.drawnSlotScope = drawnSlotScope;
+    gridState.drawnSlot = drawnSlot;
+    await nextTick();
+    return wrapper.get('.mapgrid-pane--grid').text();
+  };
+
+  it('draws what the page says of a filter that found nothing, though the grid takes it for an empty collection', async () => {
+    const filterUser = { _and: [{ plate: { _eq: 'ABC1D23' } }] };
+
+    expect(await gridWith('no-items', { filterUser })).toBe('No Results');
+  });
+
+  it('draws the same when it was the search that found nothing', async () => {
+    expect(await gridWith('no-results', { search: 'ABC1D23' })).toBe('No Results');
+  });
+
+  it('draws what the page says of an empty collection when nothing was searched or filtered', async () => {
+    expect(await gridWith('no-items', { filterUser: null, search: null })).toBe('No Items');
+  });
+
+  it('draws the page error with what the grid tells of it', async () => {
+    expect(await gridWith('error', {}, { error: new Error('Forbidden') })).toBe('Forbidden');
+  });
+
+  it('draws none of it while the grid has rows', () => {
+    const { wrapper } = mountWalk({ slots: PAGE_SLOTS });
+
+    expect(wrapper.find('.page-no-results, .page-no-items, .page-error').exists()).toBe(false);
+  });
+});
+
+describe('MapgridLayout — the height it takes', () => {
+  const VIEWPORT = 1050;
+  const shell = { top: 60 };
+  const observers: (() => void)[] = [];
+
+  class ShellResizeObserver {
+    constructor(callback: () => void) {
+      observers.push(callback);
+    }
+    observe(): void {}
+    disconnect(): void {}
+  }
+
+  const rootHeight = (wrapper: VueWrapper): string =>
+    (wrapper.get('.mapgrid-layout').element as HTMLElement).style.height;
+
+  const mountInShell = async (top: number): Promise<VueWrapper> => {
+    shell.top = top;
+    observers.length = 0;
+    vi.stubGlobal('ResizeObserver', ShellResizeObserver);
+    vi.stubGlobal('innerHeight', VIEWPORT);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ top: shell.top, height: 0, left: 0, width: 0, right: 0, bottom: 0 }) as DOMRect
+    );
+    const { wrapper } = mountWalk();
+    await nextTick();
+    await nextTick();
+    return wrapper;
+  };
+
+  const shellSettles = async (top: number): Promise<void> => {
+    shell.top = top;
+    for (const notify of observers) notify();
+    await nextTick();
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('takes all that is left of the window below where it starts', async () => {
+    expect(rootHeight(await mountInShell(60))).toBe('990px');
+  });
+
+  it('takes the whole height once the shell settles, having mounted with the navigation still stacked above it', async () => {
+    const wrapper = await mountInShell(298);
+    expect(rootHeight(wrapper)).toBe('752px');
+
+    await shellSettles(60);
+
+    expect(rootHeight(wrapper)).toBe('990px');
+  });
+});
+
 describe('MapgridLayout — sharing the height', () => {
   const gridBasis = (wrapper: VueWrapper): string =>
     (wrapper.get('.mapgrid-pane--grid').element as HTMLElement).style.flexBasis;
 
-  it('gives the grid what the map leaves, 40% by default', () => {
-    expect(gridBasis(mountWalk().wrapper)).toBe('40%');
-    expect(gridBasis(mountWalk({ props: { mapShare: 0.7 } }).wrapper)).toBe('30%');
+  it('gives the grid 30% when the preset has no share', () => {
+    expect(gridBasis(mountWalk().wrapper)).toBe('30%');
+  });
+
+  it('gives the grid what the share stored in the preset leaves', () => {
+    expect(gridBasis(mountWalk({ props: { mapShare: 0.55 } }).wrapper)).toBe('45%');
   });
 
   it('follows the handle while dragged, and stores the share only on release', async () => {
@@ -1506,6 +1885,6 @@ describe('MapgridLayout — sharing the height', () => {
 
     walk.wrapper.findComponent({ name: 'PaneSplitter' }).vm.$emit('reset');
 
-    expect(setMapShare).toHaveBeenCalledWith(0.6);
+    expect(setMapShare).toHaveBeenCalledWith(0.7);
   });
 });

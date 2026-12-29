@@ -107,6 +107,27 @@
     </div>
   </v-detail>
 
+  <v-detail class="mapgrid-option mapgrid-option--routes full" icon="route" :label="t('optionRoutes')">
+    <div class="field">
+      <p class="field-label">{{ t('optionRouteField') }}</p>
+      <field-path-select
+        v-model="routeField"
+        class="mapgrid-option__route-field"
+        :collection="props.collection"
+        :fields="fields"
+        :nodes-of="nodesFor(isJoinable)"
+        :placeholder="t('optionNone')"
+        clearable
+      />
+      <small class="hint" data-route-field-hint>
+        {{ t('optionRouteFieldHint') }}
+        <template v-if="props.routeField && !props.playbackTimeField && !suggestedTimeField">
+          {{ t('optionRouteFieldNoTime') }}
+        </template>
+      </small>
+    </div>
+  </v-detail>
+
   <v-detail class="mapgrid-option mapgrid-option--trail full" icon="timeline" :label="t('optionTrail')">
     <div class="field">
       <v-input
@@ -240,6 +261,10 @@ const nodesFor =
 const isTemporal = (field: FieldPathOption): boolean => TEMPORAL_FIELD_TYPES.includes(field.type);
 const NUMERIC_TYPES = ['integer', 'bigInteger', 'float', 'decimal'];
 const isNumeric = (field: FieldPathOption): boolean => NUMERIC_TYPES.includes(field.type);
+/** What tells one vehicle, one trip, one person from another: a text, a number or a key. */
+const JOINABLE_TYPES = ['string', 'integer', 'bigInteger', 'uuid'];
+const isJoinable = (field: FieldPathOption): boolean =>
+  JOINABLE_TYPES.includes(field.type) && !isFile(field);
 const isFile = (field: FieldPathOption): boolean =>
   field.type === 'uuid' &&
   (field.meta?.special?.includes('file') === true || field.meta?.interface === 'file-image');
@@ -272,6 +297,11 @@ const headingSource = computed<HeadingSource, unknown>({
 const headingField = computed<string | null, unknown>({
   get: () => props.headingField || null,
   set: (value) => emit('update:headingField', typeof value === 'string' ? value : ''),
+});
+
+const routeField = computed<string | null, unknown>({
+  get: () => props.routeField || null,
+  set: (value) => emit('update:routeField', typeof value === 'string' ? value : ''),
 });
 
 const trailLength = computed<number, unknown>({

@@ -64,17 +64,20 @@ const SIDEBAR_ALREADY_COLLAPSED = (): void => {
   };
 };
 
-export async function login(page: Page): Promise<void> {
-  await page.addInitScript(SIDEBAR_ALREADY_COLLAPSED);
+export async function login(
+  page: Page,
+  /** `false` leaves the MapGrid to collapse the sidebar itself, as on a first visit. */
+  sidebarAlreadyCollapsed = true,
+  /** Who signs in; the admin when absent. */
+  user: { email: string; password: string } = {
+    email: testEnv.DIRECTUS_ADMIN_EMAIL,
+    password: testEnv.DIRECTUS_ADMIN_PASSWORD,
+  }
+): Promise<void> {
+  if (sidebarAlreadyCollapsed) await page.addInitScript(SIDEBAR_ALREADY_COLLAPSED);
   await page.goto('/admin/login');
-  await page
-    .locator('input[type="email"], input[name="email"]')
-    .first()
-    .fill(testEnv.DIRECTUS_ADMIN_EMAIL);
-  await page
-    .locator('input[type="password"], input[name="password"]')
-    .first()
-    .fill(testEnv.DIRECTUS_ADMIN_PASSWORD);
+  await page.locator('input[type="email"], input[name="email"]').first().fill(user.email);
+  await page.locator('input[type="password"], input[name="password"]').first().fill(user.password);
   await page.locator('button[type="submit"]').first().click();
   await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 30_000 });
 }

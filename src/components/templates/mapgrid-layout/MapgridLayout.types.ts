@@ -57,6 +57,8 @@ export interface MapgridLayoutProps {
   /** The numeric course field, for `headingSource: 'field'`. */
   headingField?: string;
   /** How many visited records the trail joins; `0` turns it off. */
+  /** The field the records are joined into routes by; empty, no route is drawn. */
+  routeField?: string;
   trailLength?: number;
   /** Shows the focused record in a card over the map. */
   showCard?: boolean;
@@ -85,12 +87,20 @@ export interface MapgridLayoutProps {
   ) => Promise<{ id: string | number; page: number } | null>;
   /** The address of a file of the project. */
   assetUrl?: (id: string) => string;
+  /** Whether the person reads the field at a path; without it every field is taken as readable. */
+  readableField?: (path: string) => boolean;
+  /** Whether the file a path ends on can be shown to the person. */
+  showableFile?: (path: string) => boolean;
   /** Opens the tour of the features on the first visit of each browser. */
   tourOnFirstVisit?: boolean;
   /** The collection, which keys what the browser remembers of the tour. */
   collection?: string;
   /** Closes the Directus right sidebar, which the app opens on wide screens. */
   collapseSidebar?: () => void;
+  /** The filter the person set, as Directus hands it to every layout; `null` without one. */
+  filterUser?: Record<string, unknown> | null;
+  /** The text searched for, as Directus hands it to every layout. */
+  search?: string | null;
   /** The map's share of the height, as stored in the preset. */
   mapShare?: number;
   /** Stores the share — a callback for the same reason as `setCameraTracking`. */

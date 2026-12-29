@@ -11,6 +11,22 @@ const HANDLE = '[data-pane-splitter]';
 const heightOf = async (page: Page, selector: string): Promise<number> =>
   (await page.locator(selector).boundingBox())?.height ?? 0;
 
+/** The timeline arrives after the panes and pushes the handle down: it is grabbed only once it rests. */
+const handleAtRest = async (page: Page): Promise<void> => {
+  let last = Number.NaN;
+  await expect
+    .poll(
+      async () => {
+        const y = (await page.locator(HANDLE).boundingBox())?.y ?? Number.NaN;
+        const rested = y === last;
+        last = y;
+        return rested;
+      },
+      { intervals: [500], timeout: 15_000 }
+    )
+    .toBe(true);
+};
+
 /** Drags the handle so it sits at `fraction` of the container's height. */
 const dragHandleTo = async (page: Page, fraction: number): Promise<void> => {
   const container = await page.locator('.mapgrid-container').boundingBox();
@@ -33,6 +49,7 @@ test.describe('MapGrid — sharing the height between map and grid', () => {
     page,
   }) => {
     await openLpr(page, { options: { cameraTracking: 'off' } });
+    await handleAtRest(page);
     const gridBefore = await heightOf(page, GRID_PANE);
     const mapBefore = await heightOf(page, MAP_PANE);
 
@@ -57,6 +74,6 @@ test.describe('MapGrid — sharing the height between map and grid', () => {
 
     await expect
       .poll(async () => (await readMapGridPresetOptions(LPR_COLLECTION)).mapShare)
-      .toBe(0.6);
+      .toBe(0.7);
   });
 });

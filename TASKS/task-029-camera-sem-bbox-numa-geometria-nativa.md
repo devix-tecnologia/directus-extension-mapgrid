@@ -6,12 +6,12 @@
 - Priority: 950
 
 ## Description
-Com campo de geometria nativo (`geometry.Point`, como no geohub), o layout de
+Com campo de geometria nativo (`geometry.Point`, como num projeto consumidor), o layout de
 mapa do Directus 11 filtra pela área visível lendo `cameraOptions.bbox`. Um
 preset escrito à mão, só com `center` e `zoom`, quebra esse código e deixa o
 app inteiro em branco ("Cannot read properties of undefined (reading '0')").
-Achado ao trocar a coleção LPR de `json` para `geometry.Point`; o preset do
-geohub, copiado do `ensureLprMapGrid`, tem o mesmo problema.
+Achado ao trocar a coleção LPR de `json` para `geometry.Point`; o preset de um
+projeto consumidor, copiado do `ensureLprMapGrid`, tem o mesmo problema.
 
 ## Tasks
 <!-- [x] feito · [ ] em aberto · [ ] ... — adiado: <razão> para o que se decidiu não fazer -->
@@ -26,7 +26,7 @@ geohub, copiado do `ensureLprMapGrid`, tem o mesmo problema.
 - [x] Publicar a 2.0.1
 - [ ] Sem câmera salva, uma coleção de geometria nativa abre no mapa-múndi: o
       Directus só enquadra os dados sozinho quando a geometria é `json`. Visto na
-      coleção de smartphones (task-030); o geohub abre igual
+      coleção de smartphones (task-030); um projeto consumidor abre igual
 
 ### Evidência
 `EVIDENCE_TASK=029`, `tests/screenshot/evidence-related.spec.ts`, no Directus
