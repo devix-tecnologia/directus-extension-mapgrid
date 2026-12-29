@@ -98,7 +98,17 @@
         class="mapgrid-pane mapgrid-pane--grid"
         :style="{ flexBasis: `${Math.round((1 - mapShare) * 1000) / 10}%` }"
       >
-        <component :is="grid?.component" v-if="grid?.component" v-bind="gridProps" />
+        <component :is="grid?.component" v-if="grid?.component" v-bind="gridProps">
+          <template #no-results>
+            <slot :name="emptyReason" />
+          </template>
+          <template #no-items>
+            <slot :name="emptyReason" />
+          </template>
+          <template #error="scope">
+            <slot name="error" v-bind="scope" />
+          </template>
+        </component>
       </div>
     </div>
 
@@ -1151,6 +1161,16 @@ const selectItem = (payload: unknown): void => {
   timeline.reset();
   focus(id);
 };
+
+/**
+ * What the grid says with no row is the page's: Directus hands every layout the
+ * `no-results` and `no-items` slots, in the app's language and with their
+ * buttons. Which one is decided here — the embedded tabular does not get the
+ * page's filter, so it takes a search that found nothing for an empty collection.
+ */
+const emptyReason = computed<'no-results' | 'no-items'>(() =>
+  props.filterUser || props.search ? 'no-results' : 'no-items'
+);
 
 const readGridState = new EmbeddedStateReader();
 const readMapState = new EmbeddedStateReader();
