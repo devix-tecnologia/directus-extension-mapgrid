@@ -29,9 +29,9 @@ Ficam em português, por decisão tomada na criação (Sidarta, 2026-09-25):
 Documentos e configuração, por área:
 
 - `dev-docs/padroes/` — a pasta e o `estrutura-de-modulos.md` inteiro, em
-  português. Atenção: é o registro de padrão de **outro** projeto (OpenTask), <!-- nomes-vedados-permitir 0315771b -- crédito à origem do padrão de módulos -->
+  português. Atenção: é o registro de padrão de **outro** projeto,
   cita irmãos que não existem aqui (`typestate-handles.md`,
-  `arquitetura-casos-de-uso.md`, `packages/declaracao-saude-types/...`) e dita
+  `arquitetura-casos-de-uso.md`) e dita
   "**Português primeiro** em nomes" — o oposto da regra deste repo. Ver "O
   destino do `dev-docs/padroes/`" em `## Notes`
 - `.sandcastle/README.md`, `.sandcastle/prompt.md` e `.sandcastle/.env.example`
@@ -90,8 +90,8 @@ Não é escopo, e fica como está:
 
 ### O destino do `dev-docs/padroes/`
 
-O `estrutura-de-modulos.md` descreve o padrão de módulos da **OpenTask**, não do <!-- nomes-vedados-permitir 0315771b -- crédito à origem do padrão de módulos -->
-MapGrid: cita `packages/declaracao-saude-types/`, irmãos que não existem nesta
+O `estrutura-de-modulos.md` descreve o padrão de módulos de **outro** projeto, não do
+MapGrid: cita um pacote e irmãos que não existem nesta
 árvore e manda "português primeiro". Traduzi-lo cega é trabalho perdido — o
 documento pode nem pertencer a este repositório. Cabe decisão (reservada a uma
 pessoa, não ao agente):

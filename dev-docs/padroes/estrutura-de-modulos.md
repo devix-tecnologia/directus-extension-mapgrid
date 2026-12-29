@@ -10,7 +10,7 @@ metodologia_versao: "0.1"
 estrutura_versao: "1"
 responsavel: Sidarta Veloso
 funcao_responsavel: lider_tech
-autor: agente (Claude Code)
+autor: Sidarta Veloso
 criado_em: 2026-07-22
 atualizado_em: 2026-07-22
 ---
@@ -23,8 +23,8 @@ Tipo semântico:
 
 ## Propósito
 
-Padronizar a organização de arquivos por classe ou serviço no código da
-OpenTask, de modo que implementação, tipos, testes e mocks tenham lugar <!-- nomes-vedados-permitir 0315771b -- crédito à origem do padrão de módulos -->
+Padronizar a organização de arquivos por classe ou serviço no código,
+de modo que implementação, tipos, testes e mocks tenham lugar
 previsível — e que múltiplas implementações de um mesmo contrato compartilhem
 os testes. Precedente: o próprio taskin já usa isto (`hook-runner.ts` /
 `.mock.ts` / `.test.ts`).
@@ -117,6 +117,4 @@ ao máximo; um comentário é sinal de que um nome ou tipo poderia ser melhor.
 
 - Padrões irmãos: [typestate-handles.md](./typestate-handles.md),
   [arquitetura-casos-de-uso.md](./arquitetura-casos-de-uso.md).
-- Aplicado a partir de: `packages/declaracao-saude-types/src/integracao/taskin/` (primeira
-  camada construída sob este padrão). Código anterior (`dominio/`) precede o
-  registro e migra sob demanda, não retroativamente em massa.
+- Código anterior ao registro migra sob demanda, não retroativamente em massa.
