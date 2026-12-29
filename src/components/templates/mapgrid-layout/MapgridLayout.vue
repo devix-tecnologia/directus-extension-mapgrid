@@ -121,6 +121,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { GeoItem } from '../../../contract/index';
+import { AvailableHeight } from '../../../services/available-height/index';
 import type { Box } from '../../../services/balloon-placement/index';
 import {
   BrowserMemory,
@@ -1044,15 +1045,23 @@ onMounted(() => {
 /**
  * As tall as what is left of the window below where the layout starts. A fixed
  * `100vh - 120px` was the Directus 10 header; the 11 one is shorter, and 88px
- * were left blank under the grid.
+ * were left blank under the grid. Fitted again whenever the surroundings change
+ * size: the Directus 11 shell mounts with the navigation stacked above the
+ * content and lays the panes side by side a frame later.
  */
+const availableHeight = new AvailableHeight();
 const layoutHeight = ref<{ height?: string }>({});
 const fitHeight = (): void => {
   const top = layoutRoot.value?.getBoundingClientRect().top;
   if (top === undefined || typeof window === 'undefined') return;
-  layoutHeight.value = { height: `${Math.max(320, Math.round(window.innerHeight - top))}px` };
+  const height = `${availableHeight.below(top, window.innerHeight)}px`;
+  if (layoutHeight.value.height !== height) layoutHeight.value = { height };
 };
-onMounted(() => void nextTick(fitHeight));
+let stopWatchingHeight = (): void => undefined;
+onMounted(() => {
+  void nextTick(fitHeight);
+  if (layoutRoot.value) stopWatchingHeight = availableHeight.watch(layoutRoot.value, fitHeight);
+});
 
 const onWindowResize = (): void => {
   fitHeight();
@@ -1061,6 +1070,7 @@ const onWindowResize = (): void => {
 
 onMounted(() => window.addEventListener('resize', onWindowResize));
 onBeforeUnmount(() => {
+  stopWatchingHeight();
   window.removeEventListener('resize', onWindowResize);
   if (tourAutostart !== null) clearTimeout(tourAutostart);
 });
