@@ -47,6 +47,8 @@ export interface LayoutOptions {
   headingSource?: HeadingSource;
   /** The numeric field read when `headingSource` is `field`. */
   headingField?: string;
+  /** The field the records are joined into routes by: each value is a route, drawn in time order. */
+  routeField?: string;
   /** How many visited records the trail joins; `0` turns it off. */
   trailLength?: number;
   /** Shows the focused record in a card over the map. */

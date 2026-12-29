@@ -2,6 +2,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { directusComponentStubs } from '../../../mocks/directus-mocks';
+import { MESSAGES } from '../../../shared/messages';
 import { FieldPathSelect } from '../../molecules/field-path-select/index';
 import type { MapgridOptionsProps } from './MapgridOptions.types';
 import MapgridOptions from './MapgridOptions.vue';
@@ -44,6 +45,35 @@ describe('MapgridOptions — the direction', () => {
     await wrapper.get('.mapgrid-option__heading-source').setValue('computed');
 
     expect(wrapper.emitted('update:headingSource')).toEqual([['computed']]);
+  });
+});
+
+describe('MapgridOptions — the routes', () => {
+  it('offers what tells one record from another to join them by: texts, numbers and keys, never a file', () => {
+    expect(optionsOf(panel(), '.mapgrid-option__route-field')).toEqual(['plate', 'course']);
+  });
+
+  it('writes the field chosen, and an empty one when it is cleared', async () => {
+    const wrapper = panel({ routeField: 'plate' });
+    const picker = wrapper
+      .findAllComponents(FieldPathSelect)
+      .find((candidate) => candidate.classes().includes('mapgrid-option__route-field'));
+
+    picker?.vm.$emit('update:modelValue', 'course');
+    picker?.vm.$emit('update:modelValue', null);
+
+    expect(wrapper.emitted('update:routeField')).toEqual([['course'], ['']]);
+  });
+
+  it('says the routes follow the grid order only when there is no time field to order them by', () => {
+    const noTime = MESSAGES['en-US'].optionRouteFieldNoTime;
+    const hint = (props: Partial<MapgridOptionsProps>): string =>
+      panel(props).get('[data-route-field-hint]').text();
+
+    expect(hint({ routeField: 'plate', sort: ['plate'] })).toContain(noTime);
+    expect(hint({ routeField: 'plate', sort: ['-captured_at'] })).not.toContain(noTime);
+    expect(hint({ routeField: 'plate', playbackTimeField: 'captured_at' })).not.toContain(noTime);
+    expect(hint({ sort: ['plate'] })).not.toContain(noTime);
   });
 });
 

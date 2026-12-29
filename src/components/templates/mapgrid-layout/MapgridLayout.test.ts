@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mount, type VueWrapper } from '@vue/test-utils';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   computed,
@@ -1098,6 +1098,90 @@ describe('MapgridLayout — the trail', () => {
 });
 
 const MINUTE = 60_000;
+
+describe('MapgridLayout — the routes', () => {
+  const PLATE: Record<number, string> = { 1: 'ABC', 2: 'XYZ', 3: 'ABC', 4: 'XYZ', 5: 'ABC' };
+  const WHEN: Record<number, string> = {
+    1: '2026-05-27T14:30:00Z',
+    2: '2026-05-27T14:00:00Z',
+    3: '2026-05-27T14:10:00Z',
+    4: '2026-05-27T14:20:00Z',
+    5: '2026-05-27T14:20:00Z',
+  };
+
+  const routesWalk = async (props: Record<string, unknown> = {}) => {
+    const fetchItems = vi.fn(async (keys: readonly unknown[], fields: readonly string[]) =>
+      (keys as number[]).map((id) => ({
+        id,
+        ...(fields.includes('plate') ? { plate: PLATE[id] } : {}),
+        ...(fields.includes('captured_at') ? { captured_at: WHEN[id] } : {}),
+      }))
+    );
+    const walk = mountWalk({
+      ids: [1, 2, 3, 4, 5],
+      cameraTracking: 'off',
+      props: { routeField: 'plate', playbackTimeField: 'captured_at', fetchItems, ...props },
+    });
+    givePaneSize(walk.wrapper);
+    await walk.ready();
+    await flushPromises();
+    return { walk, fetchItems };
+  };
+
+  const routeKeys = (wrapper: VueWrapper): string[] =>
+    wrapper.findAll('[data-route]').map((route) => route.attributes('data-route') as string);
+
+  const legsOf = (wrapper: VueWrapper, key: string): number =>
+    wrapper.findAll(`[data-route="${key}"] .map-routes__line`).length;
+
+  it('draws no route while no field joins the records', async () => {
+    const { walk } = await routesWalk({ routeField: undefined });
+
+    expect(walk.wrapper.find('[data-routes]').exists()).toBe(false);
+  });
+
+  it('draws one route per value of the field, with a leg between consecutive records', async () => {
+    const { walk } = await routesWalk();
+
+    expect(routeKeys(walk.wrapper)).toEqual(['ABC', 'XYZ']);
+    expect(legsOf(walk.wrapper, 'ABC')).toBe(2);
+    expect(legsOf(walk.wrapper, 'XYZ')).toBe(1);
+  });
+
+  it('asks for the joining field apart from the columns the grid shows', async () => {
+    const { fetchItems } = await routesWalk();
+
+    expect(fetchItems).toHaveBeenCalledWith([1, 2, 3, 4, 5], ['id', 'plate']);
+  });
+
+  it('joins the records in the order they happened, whatever the grid order', async () => {
+    const { walk } = await routesWalk();
+    const start = (leg: number): string =>
+      walk.wrapper
+        .findAll('[data-route="ABC"] .map-routes__line')
+        [leg]?.attributes('points')
+        ?.split(' ')[0] as string;
+    const pointOf = async (id: number): Promise<string> => {
+      await walk.click(id);
+      const at = currentPointAt(walk.wrapper);
+      return `${at?.x.toFixed(1)},${at?.y.toFixed(1)}`;
+    };
+
+    expect(start(0)).toBe(await pointOf(3));
+    expect(start(1)).toBe(await pointOf(5));
+  });
+
+  it('marks the route the current record is on, and steps the others back', async () => {
+    const { walk } = await routesWalk();
+
+    await walk.click(2);
+
+    expect(walk.wrapper.get('[data-route="XYZ"]').classes()).toContain(
+      'map-routes__route--current'
+    );
+    expect(walk.wrapper.get('[data-route="ABC"]').classes()).toContain('map-routes__route--aside');
+  });
+});
 
 describe('MapgridLayout — playback on the data clock', () => {
   it('waits the time between the records, sped up', async () => {
