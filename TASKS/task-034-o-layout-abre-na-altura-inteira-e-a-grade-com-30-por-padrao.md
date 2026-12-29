@@ -80,3 +80,10 @@ branch continua fora de `develop`.
 - Com a correção passam os 8 testes de `mapgrid-height.spec.ts` e os 2 de `mapgrid-split.spec.ts`, os
   552 + 4 de unidade, os tipos e o lint.
 - Não verificado: os outros specs de e2e.
+
+## A foto do cartão vem no tamanho do cartão (29/12/2026)
+
+O cartão baixava a foto original para desenhá-la em 96 × 64. Agora pede a transformação
+`system-medium-contain` do Directus (300 px de largura), que vale em qualquer configuração de
+`ASSETS_TRANSFORM`; a original só é pedida ao ampliar. Se a miniatura não carregar, entra a original.
+A grade já pedia a miniatura do próprio Directus (`system-small-cover`).

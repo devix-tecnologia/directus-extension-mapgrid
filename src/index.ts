@@ -392,9 +392,10 @@ export default defineLayout<LayoutOptions, LayoutQuery | null>({
     };
 
     /** Through the app's own base, so a Directus served under a path still finds its assets. */
-    const assetUrl = (id: string): string => {
+    const assetUrl = (id: string, transformationKey?: string): string => {
       const base = String(api.defaults.baseURL ?? '/').replace(/\/$/, '');
-      return `${base}/assets/${encodeURIComponent(id)}`;
+      const size = transformationKey ? `?key=${encodeURIComponent(transformationKey)}` : '';
+      return `${base}/assets/${encodeURIComponent(id)}${size}`;
     };
 
     /** The app reads these from here to draw pagination and the count. */
