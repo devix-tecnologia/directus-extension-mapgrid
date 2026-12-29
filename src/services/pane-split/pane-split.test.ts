@@ -4,7 +4,8 @@ import { DEFAULT_MAP_SHARE, MAX_MAP_SHARE, MIN_MAP_SHARE, PaneSplit } from './pa
 const split = new PaneSplit();
 
 describe('PaneSplit', () => {
-  it('gives the map 60% until someone says otherwise', () => {
+  it('gives the map 70% until someone says otherwise', () => {
+    expect(DEFAULT_MAP_SHARE).toBe(0.7);
     expect(split.from(undefined)).toBe(DEFAULT_MAP_SHARE);
     expect(split.from('half')).toBe(DEFAULT_MAP_SHARE);
     expect(split.from(0.45)).toBe(0.45);

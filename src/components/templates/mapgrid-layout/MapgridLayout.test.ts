@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   computed,
   defineComponent,
@@ -1477,13 +1477,71 @@ describe('MapgridLayout — the Directus sidebar', () => {
   });
 });
 
+describe('MapgridLayout — the height it takes', () => {
+  const VIEWPORT = 1050;
+  const shell = { top: 60 };
+  const observers: (() => void)[] = [];
+
+  class ShellResizeObserver {
+    constructor(callback: () => void) {
+      observers.push(callback);
+    }
+    observe(): void {}
+    disconnect(): void {}
+  }
+
+  const rootHeight = (wrapper: VueWrapper): string =>
+    (wrapper.get('.mapgrid-layout').element as HTMLElement).style.height;
+
+  const mountInShell = async (top: number): Promise<VueWrapper> => {
+    shell.top = top;
+    observers.length = 0;
+    vi.stubGlobal('ResizeObserver', ShellResizeObserver);
+    vi.stubGlobal('innerHeight', VIEWPORT);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ top: shell.top, height: 0, left: 0, width: 0, right: 0, bottom: 0 }) as DOMRect
+    );
+    const { wrapper } = mountWalk();
+    await nextTick();
+    await nextTick();
+    return wrapper;
+  };
+
+  const shellSettles = async (top: number): Promise<void> => {
+    shell.top = top;
+    for (const notify of observers) notify();
+    await nextTick();
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('takes all that is left of the window below where it starts', async () => {
+    expect(rootHeight(await mountInShell(60))).toBe('990px');
+  });
+
+  it('takes the whole height once the shell settles, having mounted with the navigation still stacked above it', async () => {
+    const wrapper = await mountInShell(298);
+    expect(rootHeight(wrapper)).toBe('752px');
+
+    await shellSettles(60);
+
+    expect(rootHeight(wrapper)).toBe('990px');
+  });
+});
+
 describe('MapgridLayout — sharing the height', () => {
   const gridBasis = (wrapper: VueWrapper): string =>
     (wrapper.get('.mapgrid-pane--grid').element as HTMLElement).style.flexBasis;
 
-  it('gives the grid what the map leaves, 40% by default', () => {
-    expect(gridBasis(mountWalk().wrapper)).toBe('40%');
-    expect(gridBasis(mountWalk({ props: { mapShare: 0.7 } }).wrapper)).toBe('30%');
+  it('gives the grid 30% when the preset has no share', () => {
+    expect(gridBasis(mountWalk().wrapper)).toBe('30%');
+  });
+
+  it('gives the grid what the share stored in the preset leaves', () => {
+    expect(gridBasis(mountWalk({ props: { mapShare: 0.55 } }).wrapper)).toBe('45%');
   });
 
   it('follows the handle while dragged, and stores the share only on release', async () => {
@@ -1506,6 +1564,6 @@ describe('MapgridLayout — sharing the height', () => {
 
     walk.wrapper.findComponent({ name: 'PaneSplitter' }).vm.$emit('reset');
 
-    expect(setMapShare).toHaveBeenCalledWith(0.6);
+    expect(setMapShare).toHaveBeenCalledWith(0.7);
   });
 });
