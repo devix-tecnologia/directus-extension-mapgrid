@@ -1,0 +1,7 @@
+# Private names never enter this public repository: the list lives outside it,
+# and the output gives file, line and an identifier, never the name.
+if [ -x node_modules/.bin/padroes ]; then
+  padroes nomes-vedados --stage
+else
+  npx -y @devix-tecnologia/padroes nomes-vedados --stage
+fi
