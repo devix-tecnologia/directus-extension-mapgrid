@@ -42,6 +42,20 @@ const leftUnder = (page: Page): Promise<number> =>
     return Math.round(window.innerHeight - layout.getBoundingClientRect().bottom);
   }, LAYOUT);
 
+const ICONS_ONLY = 80;
+
+/** Collapsed, the right sidebar keeps its width and goes past the window: only its icons are left in sight. */
+const expectSidebarCollapsed = (page: Page): Promise<void> =>
+  expect
+    .poll(
+      async () => {
+        const left = (await page.locator('#sidebar').boundingBox())?.x ?? Number.NaN;
+        return (page.viewportSize()?.width ?? Number.NaN) - left;
+      },
+      { timeout: 15_000 }
+    )
+    .toBeLessThanOrEqual(ICONS_ONLY);
+
 /** The bands left around the panes, inside the shell's content area. */
 const bandsAround = (page: Page): Promise<{ left: number; right: number; bottom: number }> =>
   page.evaluate((selector) => {
@@ -101,6 +115,7 @@ test.describe('MapGrid — the height it opens with', () => {
     await login(page, false);
     await openBookmark(page, bookmarks.full);
 
+    await expectSidebarCollapsed(page);
     await expectWholeHeight(page);
   });
 

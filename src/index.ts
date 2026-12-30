@@ -13,6 +13,7 @@ import Layout from './components/templates/mapgrid-layout/MapgridLayout.vue';
 import Options from './components/templates/mapgrid-options/MapgridOptions.vue';
 import type { CameraTracking, GeoItem } from './contract/index';
 import { useWritableLayoutQuery } from './contract/index';
+import { AppSidebar, type AppStoreWithSidebar } from './services/app-sidebar/index';
 import { CameraBounds } from './services/camera-bounds/index';
 import { CameraTrackingPolicy } from './services/camera-tracking/index';
 import { CardRows } from './services/card-rows/index';
@@ -124,11 +125,10 @@ export default defineLayout<LayoutOptions, LayoutQuery | null>({
         ? (fieldAccess.readableTemplate(collection.value, template) ?? undefined)
         : template;
 
-    /** The Directus app store: where the right sidebar's open state lives. */
-    const appStore = (useStores().useAppStore?.() ?? null) as { sidebarOpen?: boolean } | null;
-    const collapseSidebar = (): void => {
-      if (appStore) appStore.sidebarOpen = false;
-    };
+    const appSidebar = new AppSidebar(
+      (useStores().useAppStore?.() ?? null) as AppStoreWithSidebar | null
+    );
+    const collapseSidebar = (): void => appSidebar.collapse();
 
     const writableQuery = useWritableLayoutQuery(layoutQuery);
     const detectedGeometry = computed(() => detectGeometry(fieldsInCollection.value ?? []));
