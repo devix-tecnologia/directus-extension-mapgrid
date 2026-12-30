@@ -1612,6 +1612,21 @@ describe('MapgridLayout — the tour and what is turned off', () => {
     walk.wrapper.unmount();
   });
 
+  it('offers the tour of the layout options when the app draws its sidebar after the layout', async () => {
+    const walk = mountWalk({ cameraTracking: 'off' });
+    await walk.ready();
+    const toolbar = walk.wrapper.findComponent({ name: 'MapToolbar' });
+    expect(toolbar.props('tourScripts')).toEqual(['use']);
+
+    const sidebar = document.createElement('aside');
+    sidebar.id = 'sidebar';
+    document.body.append(sidebar);
+    await flush();
+
+    expect(toolbar.props('tourScripts')).toEqual(['use', 'adjust']);
+    walk.wrapper.unmount();
+  });
+
   it('offers the tour of the layout options where the app has them, and walks it', async () => {
     const sidebar = document.createElement('aside');
     sidebar.id = 'sidebar';

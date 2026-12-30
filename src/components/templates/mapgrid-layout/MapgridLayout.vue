@@ -1055,11 +1055,21 @@ let tour = TOURS.use;
 
 /** The tour of the layout options is for whoever can open them: the app's sidebar is where they are. */
 const tourScripts = ref<TourScriptId[]>(['use']);
+const offerLayoutOptionsTour = (): boolean => {
+  if (!document.querySelector(LAYOUT_OPTIONS_PLACE)) return false;
+  tourScripts.value = ['use', 'adjust'];
+  return true;
+};
+/** Since 11.17 the app draws its sidebar after the layout is mounted. */
+const sidebarArrival = new MutationObserver(() => {
+  if (offerLayoutOptionsTour()) sidebarArrival.disconnect();
+});
 onMounted(() => {
-  if (document.querySelector(LAYOUT_OPTIONS_PLACE)) {
-    tourScripts.value = ['use', 'adjust'];
+  if (!offerLayoutOptionsTour()) {
+    sidebarArrival.observe(document.body, { childList: true, subtree: true });
   }
 });
+onBeforeUnmount(() => sidebarArrival.disconnect());
 
 /** The names the options go by, so a balloon sends the person to the label that is on screen. */
 const tourPlaces = computed(() => ({
