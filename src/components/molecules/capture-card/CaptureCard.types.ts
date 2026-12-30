@@ -17,6 +17,8 @@ export interface CaptureCardProps {
   coordinates?: string | null;
   /** The photo's address; no photo area when absent. */
   imageUrl?: string | null;
+  /** The same photo already at the card's size; the original loads only when enlarged. */
+  thumbnailUrl?: string | null;
   loading?: boolean;
   /** The record and its collection, for the composed lines Directus renders. */
   collection?: string;

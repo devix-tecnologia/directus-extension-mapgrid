@@ -42,6 +42,21 @@ const leftUnder = (page: Page): Promise<number> =>
     return Math.round(window.innerHeight - layout.getBoundingClientRect().bottom);
   }, LAYOUT);
 
+/** The bands left around the panes, inside the shell's content area. */
+const bandsAround = (page: Page): Promise<{ left: number; right: number; bottom: number }> =>
+  page.evaluate((selector) => {
+    const container = document.querySelector(selector);
+    const area = container?.closest('main') ?? container?.parentElement?.parentElement;
+    if (!container || !area) return { left: Number.NaN, right: Number.NaN, bottom: Number.NaN };
+    const inner = container.getBoundingClientRect();
+    const outer = area.getBoundingClientRect();
+    return {
+      left: Math.round(inner.left - outer.left),
+      right: Math.round(outer.right - inner.right),
+      bottom: Math.round(window.innerHeight - inner.bottom),
+    };
+  }, CONTAINER);
+
 const heightOf = async (page: Page, selector: string): Promise<number> =>
   (await page.locator(selector).boundingBox())?.height ?? 0;
 
@@ -108,6 +123,16 @@ test.describe('MapGrid — the height it opens with', () => {
     await mapIsUp(page);
 
     await expectWholeHeight(page);
+  });
+
+  test('the map and the grid reach the edges of the content area, with no band around them', async ({
+    page,
+  }) => {
+    await login(page);
+    await openBookmark(page, bookmarks.full);
+    await expectWholeHeight(page);
+
+    await expect.poll(() => bandsAround(page)).toEqual({ left: 0, right: 0, bottom: 0 });
   });
 
   test('the grid takes about 30% of that height when the bookmark stores no share', async ({

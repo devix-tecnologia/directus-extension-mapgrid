@@ -86,7 +86,7 @@ export interface MapgridLayoutProps {
     instant: number
   ) => Promise<{ id: string | number; page: number } | null>;
   /** The address of a file of the project. */
-  assetUrl?: (id: string) => string;
+  assetUrl?: (id: string, transformationKey?: string) => string;
   /** Whether the person reads the field at a path; without it every field is taken as readable. */
   readableField?: (path: string) => boolean;
   /** Whether the file a path ends on can be shown to the person. */

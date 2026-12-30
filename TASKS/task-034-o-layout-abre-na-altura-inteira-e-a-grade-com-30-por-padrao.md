@@ -67,3 +67,24 @@ grade com uns 30% da altura e mapa com o resto.
   defeito, porque a altura em linha do `fitHeight` vence o CSS. As duas se juntam sem conflito
   (`git merge-tree` limpo).
 - Não verificado: a suíte e2e completa (rodaram 4 specs dos 20) e aquela instalação com a versão nova.
+
+## Margem em volta dos painéis (29/12/2026)
+
+O layout ocupava a altura inteira, mas reservava 24 px à esquerda, à direita e embaixo, mais a
+moldura. Saem a margem e a moldura: o mapa e a grade vão de borda a borda, como no layout de mapa do
+Directus. O CSS vem do commit `4106d50`, da branch `fix/task-033-card-e-altura`; o resto daquela
+branch continua fora de `develop`.
+
+- `mapgrid-height.spec.ts` ganhou um teste das três bordas. No Directus 11.15.4 ele falha com a 2.2.0
+  (24, 24 e 24) e passa com a correção (0, 0 e 0).
+- Com a correção passam os 8 testes de `mapgrid-height.spec.ts` e os 2 de `mapgrid-split.spec.ts`, os
+  552 + 4 de unidade, os tipos e o lint.
+
+## A foto do cartão vem no tamanho do cartão (29/12/2026)
+
+O cartão baixava a foto original para desenhá-la em 96 × 64. Agora pede a transformação
+`system-medium-contain` do Directus (300 px de largura), que vale em qualquer configuração de
+`ASSETS_TRANSFORM`; a original só é pedida ao ampliar. Se a miniatura não carregar, entra a original.
+A grade já pedia a miniatura do próprio Directus (`system-small-cover`).
+
+Com a margem e a miniatura, a suíte e2e completa passa no Directus 11.15.4: 94 de 94, numa máquina Linux de teste.

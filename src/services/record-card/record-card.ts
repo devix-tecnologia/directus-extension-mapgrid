@@ -4,6 +4,8 @@ import type { CardField, CardRow, IRecordCard } from './record-card.types';
 
 export const EMPTY_VALUE = '—';
 
+const FORMATTED_VALUE_DISPLAY = 'formatted-value';
+
 const DATE_TIME_TYPES = ['timestamp', 'dateTime'];
 
 const labelOf = (field: CardField): string =>
@@ -41,7 +43,7 @@ export class RecordCard implements IRecordCard {
           ? null
           : this.format(value, field, locale);
       if (text === null) continue;
-      rows.push({ field: name, label: labelOf(field), value: text });
+      rows.push({ field: name, label: labelOf(field), value: this.affixed(text, field) });
     }
     return rows;
   }
@@ -52,6 +54,12 @@ export class RecordCard implements IRecordCard {
       minimumFractionDigits: 5,
     });
     return `${number.format(latitude)}, ${number.format(longitude)}`;
+  }
+
+  private affixed(text: string, field: CardField): string {
+    if (text === EMPTY_VALUE || field.meta?.display !== FORMATTED_VALUE_DISPLAY) return text;
+    const options = field.meta.display_options;
+    return `${options?.prefix ?? ''}${text}${options?.suffix ?? ''}`;
   }
 
   private format(value: unknown, field: CardField, locale: string): string {

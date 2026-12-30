@@ -6,7 +6,9 @@ export interface CardField {
   type: string;
   meta?: {
     options?: { choices?: unknown } | null;
-    display_options?: { choices?: unknown } | null;
+    display?: string | null;
+    /** `prefix` and `suffix` belong to the `formatted-value` display. */
+    display_options?: { choices?: unknown; prefix?: string | null; suffix?: string | null } | null;
   } | null;
 }
 

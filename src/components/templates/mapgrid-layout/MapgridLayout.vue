@@ -39,6 +39,7 @@
           :rows="card.rows"
           :coordinates="card.coordinates"
           :image-url="card.imageUrl"
+          :thumbnail-url="card.thumbnailUrl"
           :collection="props.collection"
           :item="cardItem"
           @close="cardCollapsed = true"
@@ -896,11 +897,15 @@ const imageIdOf = (value: unknown): string | null => {
   return typeof id === 'string' ? id : null;
 };
 
+/** Directus' own preset, 300px wide and always allowed: the card draws the photo at 96 × 64. */
+const CARD_PHOTO_SIZE = 'system-medium-contain';
+
 const card = computed<{
   title: string;
   rows: CardRow[];
   coordinates: string | null;
   imageUrl: string | null;
+  thumbnailUrl: string | null;
 } | null>(() => {
   const item = cardItem.value;
   const id = currentId.value;
@@ -925,6 +930,7 @@ const card = computed<{
     rows,
     coordinates: coordinate ? recordCard.coordinates(coordinate, locale.value) : null,
     imageUrl: imageId && props.assetUrl ? props.assetUrl(imageId) : null,
+    thumbnailUrl: imageId && props.assetUrl ? props.assetUrl(imageId, CARD_PHOTO_SIZE) : null,
   };
 });
 
@@ -1341,15 +1347,12 @@ const mapProps = computed(() => ({
 </script>
 
 <style scoped>
+/* the whole content area, edge to edge, as the Directus map layout takes it */
 .mapgrid-layout {
-  height: calc(100vh - 120px);
+  block-size: 100%;
   display: flex;
   flex-direction: column;
   position: relative;
-  padding: var(--content-padding);
-  padding-top: 0;
-  /* not --content-padding-bottom: that is the gap for full-page pagination */
-  padding-bottom: var(--content-padding);
 }
 
 .mapgrid-container {
@@ -1358,8 +1361,6 @@ const mapProps = computed(() => ({
   height: 100%;
   gap: var(--content-padding);
   background: var(--theme--background);
-  border: 1px solid var(--theme--border-color-subdued);
-  border-radius: var(--theme--border-radius);
   overflow: hidden;
 }
 
