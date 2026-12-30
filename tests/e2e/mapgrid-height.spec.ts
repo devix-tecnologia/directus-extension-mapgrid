@@ -42,6 +42,35 @@ const leftUnder = (page: Page): Promise<number> =>
     return Math.round(window.innerHeight - layout.getBoundingClientRect().bottom);
   }, LAYOUT);
 
+const ICONS_ONLY = 80;
+
+/** Collapsed, the right sidebar keeps its width and goes past the window: only its icons are left in sight. */
+const expectSidebarCollapsed = (page: Page): Promise<void> =>
+  expect
+    .poll(
+      async () => {
+        const left = (await page.locator('#sidebar').boundingBox())?.x ?? Number.NaN;
+        return (page.viewportSize()?.width ?? Number.NaN) - left;
+      },
+      { timeout: 15_000 }
+    )
+    .toBeLessThanOrEqual(ICONS_ONLY);
+
+/** The bands left around the panes, inside the shell's content area. */
+const bandsAround = (page: Page): Promise<{ left: number; right: number; bottom: number }> =>
+  page.evaluate((selector) => {
+    const container = document.querySelector(selector);
+    const area = container?.closest('main') ?? container?.parentElement?.parentElement;
+    if (!container || !area) return { left: Number.NaN, right: Number.NaN, bottom: Number.NaN };
+    const inner = container.getBoundingClientRect();
+    const outer = area.getBoundingClientRect();
+    return {
+      left: Math.round(inner.left - outer.left),
+      right: Math.round(outer.right - inner.right),
+      bottom: Math.round(window.innerHeight - inner.bottom),
+    };
+  }, CONTAINER);
+
 const heightOf = async (page: Page, selector: string): Promise<number> =>
   (await page.locator(selector).boundingBox())?.height ?? 0;
 
@@ -86,6 +115,7 @@ test.describe('MapGrid — the height it opens with', () => {
     await login(page, false);
     await openBookmark(page, bookmarks.full);
 
+    await expectSidebarCollapsed(page);
     await expectWholeHeight(page);
   });
 
@@ -108,6 +138,16 @@ test.describe('MapGrid — the height it opens with', () => {
     await mapIsUp(page);
 
     await expectWholeHeight(page);
+  });
+
+  test('the map and the grid reach the edges of the content area, with no band around them', async ({
+    page,
+  }) => {
+    await login(page);
+    await openBookmark(page, bookmarks.full);
+    await expectWholeHeight(page);
+
+    await expect.poll(() => bandsAround(page)).toEqual({ left: 0, right: 0, bottom: 0 });
   });
 
   test('the grid takes about 30% of that height when the bookmark stores no share', async ({

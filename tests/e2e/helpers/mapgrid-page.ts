@@ -53,10 +53,13 @@ const LOADING = 60_000;
 /**
  * The MapGrid collapses the Directus sidebar the first time a browser opens a
  * collection, and every test is a new browser: the map would change width
- * right after loading, under clicks already aimed at it. Marking every
- * collection as already seen keeps the layout still.
+ * right after loading, under clicks already aimed at it. Collapsed from the
+ * start, and every collection marked as seen, the layout keeps still.
  */
 const SIDEBAR_ALREADY_COLLAPSED = (): void => {
+  if (localStorage.getItem('sidebar-collapsed') === null) {
+    localStorage.setItem('sidebar-collapsed', 'true');
+  }
   const original = Storage.prototype.getItem;
   Storage.prototype.getItem = function (key: string): string | null {
     if (key.startsWith('mapgrid:sidebar-collapsed:')) return '1';

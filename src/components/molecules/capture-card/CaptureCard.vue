@@ -24,7 +24,7 @@
         :aria-label="t('cardEnlarge')"
         @click="enlarged = true"
       >
-        <img :src="props.imageUrl" :alt="props.title" @error="photoFailed = true" />
+        <img :src="cardPhoto" :alt="props.title" @error="onPhotoError" />
         <v-icon class="capture-card__zoom" name="zoom_in" small />
       </button>
 
@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MESSAGES } from '../../../shared/messages';
 import type { CaptureCardEmits, CaptureCardProps } from './CaptureCard.types';
@@ -78,12 +78,25 @@ const { t } = useI18n({ useScope: 'local', messages: MESSAGES });
 const enlarged = ref(false);
 /** A photo Directus refuses, or that is gone, leaves no broken frame behind. */
 const photoFailed = ref(false);
+/** Directus does not resize every file it stores: the original takes the thumbnail's place. */
+const thumbnailFailed = ref(false);
+
+const showsThumbnail = computed(() => Boolean(props.thumbnailUrl) && !thumbnailFailed.value);
+const cardPhoto = computed(
+  () => (showsThumbnail.value ? props.thumbnailUrl : props.imageUrl) ?? undefined
+);
+
+const onPhotoError = (): void => {
+  if (showsThumbnail.value) thumbnailFailed.value = true;
+  else photoFailed.value = true;
+};
 
 watch(
   () => props.imageUrl,
   () => {
     enlarged.value = false;
     photoFailed.value = false;
+    thumbnailFailed.value = false;
   }
 );
 

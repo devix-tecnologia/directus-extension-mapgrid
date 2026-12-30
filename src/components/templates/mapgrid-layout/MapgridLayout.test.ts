@@ -1358,7 +1358,7 @@ describe('MapgridLayout — the capture card', () => {
           { field: 'photo', name: 'Photo', type: 'uuid' },
         ],
         fetchItems,
-        assetUrl: (id: string) => `/assets/${id}`,
+        assetUrl: (id: string, key?: string) => `/assets/${id}${key ? `?key=${key}` : ''}`,
         ...extra,
       },
     });
@@ -1375,7 +1375,9 @@ describe('MapgridLayout — the capture card', () => {
 
     expect(fetchItems).toHaveBeenCalledWith([1], ['id', 'plate', 'photo']);
     expect(walk.wrapper.get('[data-capture-title]').text()).toBe('RQP4C58');
-    expect(walk.wrapper.get('[data-capture-photo] img').attributes('src')).toBe('/assets/file-1');
+    expect(walk.wrapper.get('[data-capture-photo] img').attributes('src')).toBe(
+      '/assets/file-1?key=system-medium-contain'
+    );
   });
 
   it('keeps a composed line when no image field is chosen', async () => {
@@ -1607,6 +1609,21 @@ describe('MapgridLayout — the tour and what is turned off', () => {
     expect(walk.wrapper.findComponent({ name: 'MapToolbar' }).props('tourScripts')).toEqual([
       'use',
     ]);
+    walk.wrapper.unmount();
+  });
+
+  it('offers the tour of the layout options when the app draws its sidebar after the layout', async () => {
+    const walk = mountWalk({ cameraTracking: 'off' });
+    await walk.ready();
+    const toolbar = walk.wrapper.findComponent({ name: 'MapToolbar' });
+    expect(toolbar.props('tourScripts')).toEqual(['use']);
+
+    const sidebar = document.createElement('aside');
+    sidebar.id = 'sidebar';
+    document.body.append(sidebar);
+    await flush();
+
+    expect(toolbar.props('tourScripts')).toEqual(['use', 'adjust']);
     walk.wrapper.unmount();
   });
 

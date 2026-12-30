@@ -71,4 +71,28 @@ describe('CaptureCard', () => {
     await wrapper.setProps({ imageUrl: '/assets/another' });
     expect(wrapper.find('[data-capture-photo] img').exists()).toBe(true);
   });
+
+  it('shows the thumbnail in the card and asks for the original only when enlarged', async () => {
+    const wrapper = card({ imageUrl: '/assets/photo', thumbnailUrl: '/assets/photo?key=small' });
+
+    expect(wrapper.get('[data-capture-photo] img').attributes('src')).toBe(
+      '/assets/photo?key=small'
+    );
+
+    await wrapper.get('[data-capture-photo]').trigger('click');
+    expect(document.querySelector('[data-capture-photo-enlarged] img')?.getAttribute('src')).toBe(
+      '/assets/photo'
+    );
+    wrapper.unmount();
+  });
+
+  it('falls back to the original when the thumbnail does not load, and to no photo after that', async () => {
+    const wrapper = card({ imageUrl: '/assets/photo', thumbnailUrl: '/assets/photo?key=small' });
+
+    await wrapper.get('[data-capture-photo] img').trigger('error');
+    expect(wrapper.get('[data-capture-photo] img').attributes('src')).toBe('/assets/photo');
+
+    await wrapper.get('[data-capture-photo] img').trigger('error');
+    expect(wrapper.find('[data-capture-photo]').exists()).toBe(false);
+  });
 });
