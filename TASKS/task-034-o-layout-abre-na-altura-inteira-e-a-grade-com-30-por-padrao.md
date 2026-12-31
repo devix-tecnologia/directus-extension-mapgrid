@@ -1,6 +1,6 @@
 # 🧩 Task 034 — O layout abre na altura inteira e a grade com 30% por padrão
 
-- Status: in-progress
+- Status: done
 - Type: fix
 - Assignee: Sidarta Veloso
 
@@ -24,7 +24,8 @@ grade com uns 30% da altura e mapa com o resto.
 - [x] A altura do layout é toda a altura disponível abaixo de onde ele começa, sem depender de
       uma medida única
 - [x] O padrão passa a ser mapa com 70% e grade com 30%, quando o preset não traz `mapShare`
-- [ ] Publicar — a pedido de Sidarta
+- [x] Publicar — a pedido de Sidarta: altura e proporção na 2.2.0 (29/12/2026); margem, foto do
+      cartão e prefixo e sufixo dos valores na 2.2.1 (30/12/2026)
 
 ## Notes
 
@@ -88,3 +89,8 @@ O cartão baixava a foto original para desenhá-la em 96 × 64. Agora pede a tra
 A grade já pedia a miniatura do próprio Directus (`system-small-cover`).
 
 Com a margem e a miniatura, a suíte e2e completa passa no Directus 11.15.4: 94 de 94, numa máquina Linux de teste.
+
+## Fechamento (31/12/2026)
+
+Tudo o que a task pediu saiu no npm: a altura e a proporção na 2.2.0, e a margem, a foto do cartão
+no tamanho dele e o prefixo e o sufixo dos valores no cartão na 2.2.1.
